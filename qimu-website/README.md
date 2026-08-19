@@ -133,7 +133,7 @@ pnpm build:admin            # 仅构建后台
 | --- | --- | --- |
 | `DEBUG` | `true` | 调试模式（生产设为 `false`） |
 | `DATABASE_URL` | `sqlite:///./app.db` | 数据库连接；生产由 compose 用 `POSTGRES_*` 变量拼接，无需手填 |
-| `SECRET_KEY` | `please-change-me-64-characters-random-string` | JWT 签名密钥，**生产必须替换为随机强密钥**（compose 未覆盖时会回落默认占位值，JWT 可被伪造） |
+| `SECRET_KEY` | `please-change-me-64-characters-random-string` | JWT 签名密钥。**生产必须替换为随机强密钥**：`openssl rand -hex 32`。三重防线：① compose 用 `${SECRET_KEY:?}` 强校验，未设置直接报错退出；② 后端 `DEBUG=false` 时拒绝任何弱密钥（示例值/过短 <32 字节）启动；③ `.env` 禁止入库 |
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | `120` | Access Token 有效期（分钟） |
 | `REFRESH_TOKEN_EXPIRE_DAYS` | `7` | Refresh Token 有效期（天，轮换制） |
 | `UPLOAD_DIR` | `uploads` | 本地上传根目录（仅 `/uploads/images` 子目录公开挂载，简历经鉴权端点下载） |

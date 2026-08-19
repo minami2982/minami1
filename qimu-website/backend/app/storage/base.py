@@ -64,10 +64,14 @@ class LocalStorage:
             try:
                 target.unlink()
             except OSError as exc:
-                # 删除失败不应中断业务（如 Windows 文件占用），但记录日志便于排查
+                # 删除失败不应中断业务（如 Windows 文件占用/沙箱删除保护），但记录日志便于排查
                 import logging
 
                 logging.getLogger(__name__).warning("删除文件失败: %s (%s)", target, exc)
+        elif not target.is_relative_to(self.root):
+            import logging
+
+            logging.getLogger(__name__).warning("跳过删除（路径越界）: %s", target)
 
     def url(self, rel_path: str) -> str:
         return f"{_URL_PREFIX}/{_safe_rel_path(rel_path)}"

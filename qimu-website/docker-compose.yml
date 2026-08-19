@@ -25,8 +25,10 @@ services:
     container_name: qimu-backend
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-qimu}:${POSTGRES_PASSWORD:-qimu123456}@postgres:5432/${POSTGRES_DB:-qimu}
-      # 生产 JWT 密钥：必须来自根 .env 的 SECRET_KEY，切勿回落默认值（否则 JWT 可被伪造）
-      SECRET_KEY: ${SECRET_KEY:-qimu-prod-secret-change-me}
+      # 生产 JWT 密钥：必须来自根 .env 的 SECRET_KEY。
+      # 使用 ${VAR:?msg} 强校验语法——未设置时 compose 直接报错退出，
+      # 而不是静默回落可预测默认值（否则 JWT 可被伪造，属高危漏洞）。
+      SECRET_KEY: ${SECRET_KEY:?生产环境必须在根 .env 中设置 SECRET_KEY（生成：openssl rand -hex 32）}
       DEBUG: "false"
       # CORS 来源随对外域名变化；用 PUBLIC_ORIGIN 控制（.env.example 已含）
       CORS_ORIGINS: '["${PUBLIC_ORIGIN:-http://localhost}"]'
