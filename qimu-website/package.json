@@ -1,0 +1,16 @@
+{
+  "name": "qimu-website",
+  "private": true,
+  "version": "0.1.0",
+  "description": "栖木家居企业官网与后台内容管理系统",
+  "scripts": {
+    "dev:web": "pnpm --filter web dev",
+    "dev:admin": "pnpm --filter admin dev",
+    "build:web": "pnpm --filter web build",
+    "build:admin": "pnpm --filter admin build",
+    "build": "pnpm -r build"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

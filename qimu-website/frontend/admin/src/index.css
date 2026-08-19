@@ -1,0 +1,20 @@
+/* 后台全局样式：AntD 为主，Tailwind 工具类为辅（已禁用 preflight） */
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 焦点可见（UIUX §5.10） */
+.ant-input:focus,
+.ant-input-focused,
+.ant-select-focused .ant-select-selector {
+  border-color: #1677ff !important;
+  box-shadow: 0 0 0 2px rgba(22, 119, 255, 0.1) !important;
+}
+
+/* Toast 顶部居中 */
+.ant-message {
+  z-index: 99;
+}

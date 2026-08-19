@@ -1,0 +1,17 @@
+# 栖木家居后端依赖
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+sqlalchemy>=2.0.30
+alembic>=1.13.0
+pydantic>=2.8.0
+pydantic-settings>=2.3.0
+python-jose[cryptography]>=3.3.0
+bcrypt>=4.0.1
+python-multipart>=0.0.9
+aiofiles>=23.2.1
+Pillow>=10.4.0
+email-validator>=2.1.0
+# HTTP 客户端（starlette TestClient 依赖，模块名为 httpx2）
+httpx2>=0.28.0
+# PostgreSQL 驱动（生产库；开发用 SQLite 无需）
+psycopg[binary]>=3.1

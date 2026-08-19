@@ -1,0 +1,62 @@
+# 栖木家居 一键部署编排（PostgreSQL + 后端 + Nginx 同域托管）
+# 用法：cp .env.example .env && docker compose up -d --build
+# 说明：首次启动自动执行 alembic 迁移（见 backend/Dockerfile CMD）；
+#       种子数据：docker compose exec backend python -m app.seed
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: qimu-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-qimu}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-qimu123456}
+      POSTGRES_DB: ${POSTGRES_DB:-qimu}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-qimu} -d ${POSTGRES_DB:-qimu}"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    container_name: qimu-backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-qimu}:${POSTGRES_PASSWORD:-qimu123456}@postgres:5432/${POSTGRES_DB:-qimu}
+      # 生产 JWT 密钥：必须来自根 .env 的 SECRET_KEY，切勿回落默认值（否则 JWT 可被伪造）
+      SECRET_KEY: ${SECRET_KEY:-qimu-prod-secret-change-me}
+      DEBUG: "false"
+      # CORS 来源随对外域名变化；用 PUBLIC_ORIGIN 控制（.env.example 已含）
+      CORS_ORIGINS: '["${PUBLIC_ORIGIN:-http://localhost}"]'
+      UPLOAD_DIR: /app/uploads
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # 健康检查：Nginx 依赖此状态决定是否启动，避免后端未就绪即拉起导致 upstream 解析失败
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8000/api/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    restart: unless-stopped
+
+  nginx:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.nginx
+    container_name: qimu-nginx
+    ports:
+      - "${HTTP_PORT:-80}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  uploads:

@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>栖木家居 · 产品原型</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = { theme: { extend: {
+    colors: { cream:'#FBF8F3', walnut:'#6B4A35', 'walnut-dark':'#4A3225', wood:'#A9744F', ink:'#2B211B', muted:'#8C7F72', line:'#E7DFD3' },
+    fontFamily: { serif:['"Noto Serif SC"','"Cormorant Garamond"','serif'], sans:['"Noto Sans SC"','Inter','sans-serif'] },
+  }}};
+</script>
+<style>
+  :root { --z-nav:50; }
+  html { scroll-behavior:smooth; }
+  body { font-family:'Noto Sans SC',Inter,sans-serif; }
+  h1,h2,h3,.font-serif { font-family:'Noto Serif SC','Cormorant Garamond',serif; }
+  .ph { background-size:cover; background-position:center; }
+  .card-hover { transition: transform .2s ease, box-shadow .2s ease; }
+  .card-hover:hover { transform: translateY(-4px); box-shadow:0 12px 30px rgba(75,50,37,.12); }
+  .focus-ring:focus-visible { outline:2px solid #6B4A35; outline-offset:2px; border-radius:6px; }
+  .line-clamp-2 { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  @media (prefers-reduced-motion: reduce){ * { transition:none !important; animation:none !important; } }
+  .nav-link { position:relative; }
+  .nav-link::after { content:''; position:absolute; left:0; right:0; bottom:-6px; height:2px; background:#6B4A35; transform:scaleX(0); transition:transform .2s ease; }
+  .nav-link:hover::after, .nav-link.active::after, .dropdown-trigger[aria-expanded="true"]::after { transform:scaleX(1); }
+  .dropdown:hover .dropdown-panel, .dropdown:focus-within .dropdown-panel { opacity:1; visibility:visible; transform:translateY(0); }
+  .dropdown-panel { opacity:0; visibility:hidden; transform:translateY(6px); transition:all .18s ease; }
+</style>
+</head>
+<body class="bg-cream text-ink antialiased">
+
+<!-- ===== 顶部导航（按 PRD §5.1：首页/产品/新闻/招聘入口/关于我们 含下拉） ===== -->
+<header class="sticky top-0 z-50 bg-cream/90 backdrop-blur border-b border-line">
+  <nav class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between" aria-label="主导航">
+    <a href="#" data-action="home" class="flex items-center gap-2 focus-ring rounded" aria-label="栖木首页">
+      <span class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-walnut text-cream font-serif text-lg">栖</span>
+      <span class="font-serif text-xl font-semibold tracking-wide" data-i18n="brand">栖木家居</span>
+    </a>
+    <div class="hidden lg:flex items-center gap-7 text-[15px]">
+      <a href="#" data-action="home" class="nav-link text-ink hover:text-walnut focus-ring" data-i18n="nav_home">首页</a>
+      <!-- 产品 -->
+      <div class="dropdown relative">
+        <button class="dropdown-trigger nav-link text-ink hover:text-walnut focus-ring flex items-center gap-1" data-action="products" data-i18n="nav_product" aria-haspopup="true">产品<span class="text-xs">▾</span></button>
+        <div class="dropdown-panel absolute left-0 mt-2 w-44 bg-white border border-line rounded-xl shadow-lg py-2">
+          <a href="#" data-action="products" class="block px-4 py-2 hover:bg-cream focus-ring" data-i18n="nav_products">产品中心</a>
+          <a href="#" data-action="cases" class="block px-4 py-2 hover:bg-cream focus-ring" data-i18n="nav_cases">新案例展示</a>
+        </div>
+      </div>
+      <!-- 新闻 -->
+      <div class="dropdown relative">
+        <button class="dropdown-trigger nav-link text-ink hover:text-walnut focus-ring flex items-center gap-1" data-action="news" data-i18n="nav_news" aria-haspopup="true">新闻<span class="text-xs">▾</span></button>
+        <div class="dropdown-panel absolute left-0 mt-2 w-44 bg-white border border-line rounded-xl shadow-lg py-2">
+          <a href="#" data-action="news" data-cat="company" class="block px-4 py-2 hover:bg-cream focus-ring" data-i18n="nav_news_company">企业新闻</a>
+          <a href="#" data-action="news" data-cat="industry" class="block px-4 py-2 hover:bg-cream focus-ring" data-i18n="nav_news_industry">行业资讯</a>
+        </div>
+      </div>
+      <!-- 招聘入口 -->
+      <div class="dropdown relative">
+        <button class="dropdown-trigger nav-link text-ink hover:text-walnut focus-ring flex items-center gap-1" data-action="recruit" data-i18n="nav_recruit" aria-haspopup="true">招聘入口<span class="text-xs">▾</span></button>
+        <div class="dropdown-panel absolute left-0 mt-2 w-44 bg-white border border-line rounded-xl shadow-lg py-2">
+          <a href="#" data-action="recruit" data-jtype="social" class="block px-4 py-2 hover:bg-cream focus-ring" data-i18n="nav_recruit_social">社会招聘</a>
+          <a href="#" data-action="recruit" data-jtype="campus" class="block px-4 py-2 hover:bg-cream focus-ring" data-i18n="nav_recruit_campus">校园招聘</a>
+        </div>
+      </div>
+      <!-- 关于我们 -->
+      <div class="dropdown relative">
+        <button class="dropdown-trigger nav-link text-ink hover:text-walnut focus-ring flex items-center gap-1" data-action="about-qimu" data-i18n="nav_about" aria-haspopup="true">关于我们<span class="text-xs">▾</span></button>
+        <div class="dropdown-panel absolute left-0 mt-2 w-48 bg-white border border-line rounded-xl shadow-lg py-2">
+          <a href="#" data-action="about-qimu" class="block px-4 py-2 hover:bg-cream focus-ring" data-i18n="nav_about_qimu">关于栖木</a>
+          <a href="#" data-action="about-history" class="block px-4 py-2 hover:bg-cream focus-ring" data-i18n="nav_history">发展历程</a>
+          <a href="#" data-action="about-brand" class="block px-4 py-2 hover:bg-cream focus-ring" data-i18n="nav_brand">品牌介绍</a>
+          <a href="#" data-action="about-booking" class="block px-4 py-2 hover:bg-cream focus-ring" data-i18n="nav_booking">在线预约</a>
+          <a href="#" data-action="about-contact" class="block px-4 py-2 hover:bg-cream focus-ring" data-i18n="nav_contact">联系我们</a>
+        </div>
+      </div>
+    </div>
+    <div class="flex items-center gap-3">
+      <button id="langToggle" class="focus-ring rounded px-3 py-2 text-sm border border-line hover:bg-white min-h-[44px]" aria-label="切换语言">EN</button>
+      <button class="lg:hidden focus-ring rounded p-2 min-h-[44px]" aria-label="菜单" data-action="menu">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2B211B" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+    </div>
+  </nav>
+  <!-- 移动端菜单（扁平展开） -->
+  <div id="mobileMenu" class="lg:hidden hidden border-t border-line bg-cream px-4 py-3 flex flex-col gap-1">
+    <a href="#" data-action="home" class="py-2.5 focus-ring rounded font-medium" data-i18n="nav_home">首页</a>
+    <div class="text-xs text-muted px-1 pt-2" data-i18n="nav_product">产品</div>
+    <a href="#" data-action="products" class="py-2.5 pl-3 focus-ring rounded" data-i18n="nav_products">产品中心</a>
+    <a href="#" data-action="cases" class="py-2.5 pl-3 focus-ring rounded" data-i18n="nav_cases">新案例展示</a>
+    <div class="text-xs text-muted px-1 pt-2" data-i18n="nav_news">新闻</div>
+    <a href="#" data-action="news" data-cat="company" class="py-2.5 pl-3 focus-ring rounded" data-i18n="nav_news_company">企业新闻</a>
+    <a href="#" data-action="news" data-cat="industry" class="py-2.5 pl-3 focus-ring rounded" data-i18n="nav_news_industry">行业资讯</a>
+    <div class="text-xs text-muted px-1 pt-2" data-i18n="nav_recruit">招聘入口</div>
+    <a href="#" data-action="recruit" data-jtype="social" class="py-2.5 pl-3 focus-ring rounded" data-i18n="nav_recruit_social">社会招聘</a>
+    <a href="#" data-action="recruit" data-jtype="campus" class="py-2.5 pl-3 focus-ring rounded" data-i18n="nav_recruit_campus">校园招聘</a>
+    <div class="text-xs text-muted px-1 pt-2" data-i18n="nav_about">关于我们</div>
+    <a href="#" data-action="about-qimu" class="py-2.5 pl-3 focus-ring rounded" data-i18n="nav_about_qimu">关于栖木</a>
+    <a href="#" data-action="about-history" class="py-2.5 pl-3 focus-ring rounded" data-i18n="nav_history">发展历程</a>
+    <a href="#" data-action="about-brand" class="py-2.5 pl-3 focus-ring rounded" data-i18n="nav_brand">品牌介绍</a>
+    <a href="#" data-action="about-booking" class="py-2.5 pl-3 focus-ring rounded" data-i18n="nav_booking">在线预约</a>
+    <a href="#" data-action="about-contact" class="py-2.5 pl-3 focus-ring rounded" data-i18n="nav_contact">联系我们</a>
+  </div>
+</header>
+
+<main id="app" class="max-w-7xl mx-auto px-4 sm:px-6 py-8 min-h-[60vh]"></main>
+
+<footer class="bg-walnut-dark text-cream/80 mt-16">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 grid gap-8 md:grid-cols-3">
+    <div>
+      <div class="font-serif text-xl text-cream mb-2" data-i18n="brand">栖木家居</div>
+      <p class="text-sm leading-relaxed" data-i18n="footer_desc">以木为栖，为家而生。专注原创设计与人体工学的家居品牌。</p>
+    </div>
+    <div class="text-sm space-y-1">
+      <div class="font-medium text-cream mb-1" data-i18n="footer_nav_title">快速导航</div>
+      <a href="#" data-action="home" class="block hover:text-cream focus-ring" data-i18n="nav_home">首页</a>
+      <a href="#" data-action="products" class="block hover:text-cream focus-ring" data-i18n="nav_product">产品</a>
+      <a href="#" data-action="news" class="block hover:text-cream focus-ring" data-i18n="nav_news">新闻</a>
+      <a href="#" data-action="recruit" class="block hover:text-cream focus-ring" data-i18n="nav_recruit">招聘入口</a>
+      <a href="#" data-action="about-qimu" class="block hover:text-cream focus-ring" data-i18n="nav_about">关于我们</a>
+    </div>
+    <div class="text-sm space-y-1">
+      <div class="font-medium text-cream mb-1" data-i18n="footer_contact_title">联系方式</div>
+      <div data-i18n="footer_addr">地址：示例市家居大道 1 号</div>
+      <div data-i18n="footer_tel">电话：400-000-0000</div>
+      <div data-i18n="footer_email">邮箱：hello@tp.example</div>
+    </div>
+  </div>
+  <div class="border-t border-cream/15 py-4 text-center text-xs text-cream/60" data-i18n="footer_copy">© 2026 栖木家居 · 原型演示</div>
+</footer>
+
+<script>
+/* ============ 国际化字典 ============ */
+const t = {
+  zh: {
+    brand:'栖木家居', tagline:'以木为栖 · 为家而生',
+    nav_home:'首页', nav_product:'产品', nav_products:'产品中心', nav_cases:'新案例展示',
+    nav_news:'新闻', nav_news_company:'企业新闻', nav_news_industry:'行业资讯',
+    nav_recruit:'招聘入口', nav_recruit_social:'社会招聘', nav_recruit_campus:'校园招聘',
+    nav_about_qimu:'关于栖木', nav_history:'发展历程', nav_brand:'品牌介绍', nav_booking:'在线预约', nav_contact:'联系我们', nav_about:'关于我们',
+    hero_eyebrow:'72 年匠心 · 原创家居',
+    hero_view:'查看详情',
+    hero_cta1:'探索产品', hero_cta2:'了解品牌',
+    stat1:'1953', stat1_l:'建厂年份', stat2:'30万㎡', stat2_l:'智造园区', stat3:'100+', stat3_l:'荣誉资质', stat4:'7条', stat4_l:'智能产线',
+    adv_title:'我们的坚持', adv_sub:'四个维度，定义 栖木品质',
+    adv1_t:'原创设计', adv1_d:'栖木设计团队深耕真实生活场景，让每一件家具在美学与功能之间找到自然平衡。',
+    adv2_t:'人体工学', adv2_d:'基于亚洲人体型数据优化坐高、倚角与支撑，让每一次落座都舒适贴合。',
+    adv3_t:'绿色智造', adv3_d:'甄选 FSC 认证木材与环保涂装，配合智能产线，把自然与安心一起带回家。',
+    adv4_t:'无忧服务', adv4_d:'从空间规划、配送到入户安装，全国服务网络全程陪伴，让好家具真正省心到家。',
+    series_title:'产品系列', series_sub:'五大系列，覆盖全屋场景',
+    series_all:'全部', search_ph:'搜索产品名称 / 系列',
+    case_title:'新案例展示', case_sub:'以真实项目，见证 栖木实力',
+    news_title:'新闻资讯', news_sub:'品牌动态与行业洞察',
+    news_company:'企业新闻', news_industry:'行业资讯',
+    recruit_title:'招聘入口', recruit_sub:'与 栖木同行，共建美好人居',
+    recruit_social:'社会招聘', recruit_campus:'校园招聘', apply:'投递简历',
+    about_qimu_title:'关于栖木', about_qimu_intro:'栖木家居始创于 1953 年，是一家集研发、制造、销售于一体的现代化家居企业。我们以"让木头会呼吸"为理念，坚持原创设计与绿色智造，产品远销海内外。',
+    history_title:'发展历程', brand_title:'品牌介绍', brand_text:'木者，自然之静；居者，生活之安。我们相信，好的家具不止于功用，更在于它与人共度的漫长时光。',
+    honor_title:'荣誉资质', culture_title:'企业文化',
+    booking_title:'在线预约', booking_sub:'填写下方表单，我们的顾问将尽快与您联系。',
+    booking_name:'姓名', booking_phone:'手机号', booking_email:'邮箱', booking_type:'预约类型',
+    booking_type1:'到店体验', booking_type2:'方案咨询', booking_type3:'合作洽谈',
+    booking_expect:'期望时间', booking_msg:'留言', booking_submit:'提交预约',
+    contact_title:'联系我们', contact_sub:'欢迎到店体验，或致电咨询。',
+    c_addr:'公司地址', c_tel:'联系电话', c_email:'电子邮箱', c_hours:'营业时间', c_map:'地图',
+    apply_name:'姓名', apply_phone:'手机号', apply_email:'邮箱', apply_resume:'简历链接/附件说明', apply_msg:'留言', apply_submit:'提交简历',
+    view_detail:'查看详情', back:'返回', more:'了解更多', related:'相关推荐', empty:'暂无内容', no_result:'未找到匹配的产品',
+    carousel_prev:'上一张', carousel_next:'下一张', submit_ok:'提交成功，我们会尽快与您联系！',
+    job_duty:'职责描述', job_req:'任职要求',
+    footer_desc:'以木为栖，为家而生。专注原创设计与人体工学的家居品牌。',
+    footer_nav_title:'快速导航', footer_about:'关于', footer_contact_title:'联系方式',
+    footer_addr:'地址：示例市家居大道 1 号', footer_tel:'电话：400-000-0000', footer_email:'邮箱：hello@tp.example',
+    footer_copy:'© 2026 栖木家居 · 原型演示',
+  },
+  en: {
+    brand:'Qimu Home', tagline:'Where wood rests · made for home',
+    nav_home:'Home', nav_product:'Products', nav_products:'Products', nav_cases:'Case Studies',
+    nav_news:'News', nav_news_company:'Company News', nav_news_industry:'Industry Insights',
+    nav_recruit:'Careers', nav_recruit_social:'Experienced', nav_recruit_campus:'Campus',
+    nav_about_qimu:'About Qimu', nav_history:'History', nav_brand:'Brand', nav_booking:'Book a Visit', nav_contact:'Contact', nav_about:'About',
+    hero_eyebrow:'72 years craft · original furniture',
+    hero_view:'View details',
+    hero_cta1:'Explore products', hero_cta2:'Our story',
+    stat1:'1953', stat1_l:'Founded', stat2:'300k㎡', stat2_l:'Campus', stat3:'100+', stat3_l:'Awards', stat4:'7', stat4_l:'Smart lines',
+    adv_title:'What we stand for', adv_sub:'Four dimensions of Qimu quality',
+    adv1_t:'Original Design', adv1_d:'Our studio designs every piece around real living scenarios, balancing beauty with everyday function.',
+    adv2_t:'Ergonomic Comfort', adv2_d:'Refined seat height, back angle and support based on Asian body data for a naturally comfortable sit.',
+    adv3_t:'Sustainable Craft', adv3_d:'FSC-certified wood and eco-friendly finishes, shaped by smart production for a safer home.',
+    adv4_t:'Worry-free Service', adv4_d:'From space planning to delivery and installation, our nationwide team keeps the journey effortless.',
+    series_title:'Collections', series_sub:'Five collections for the whole home',
+    series_all:'All', search_ph:'Search product or collection',
+    case_title:'Case Studies', case_sub:'Real projects that show Qimu strength',
+    news_title:'News', news_sub:'Brand stories & insights',
+    news_company:'Company News', news_industry:'Industry Insights',
+    recruit_title:'Careers', recruit_sub:'Build better living with Qimu',
+    recruit_social:'Experienced', recruit_campus:'Campus', apply:'Apply',
+    about_qimu_title:'About Qimu', about_qimu_intro:'Founded in 1953, Qimu Home is a modern home furnishings enterprise integrating R&D, manufacturing and retail, committed to original design and green smart manufacturing.',
+    history_title:'History', brand_title:'Brand', brand_text:'Wood is the calm of nature; home is the peace of life. Good furniture is not only functional, but a companion through time.',
+    honor_title:'Honors', culture_title:'Culture',
+    booking_title:'Book a Visit', booking_sub:'Fill the form and our consultant will reach you shortly.',
+    booking_name:'Name', booking_phone:'Phone', booking_email:'Email', booking_type:'Visit type',
+    booking_type1:'Showroom', booking_type2:'Consulting', booking_type3:'Partnership',
+    booking_expect:'Preferred time', booking_msg:'Message', booking_submit:'Submit booking',
+    contact_title:'Contact', contact_sub:'Visit our showroom or call us.',
+    c_addr:'Address', c_tel:'Phone', c_email:'Email', c_hours:'Hours', c_map:'Map',
+    apply_name:'Name', apply_phone:'Phone', apply_email:'Email', apply_resume:'Resume link/file note', apply_msg:'Message', apply_submit:'Submit application',
+    view_detail:'View detail', back:'Back', more:'Learn more', related:'Related', empty:'No content', no_result:'No matching products',
+    carousel_prev:'Prev', carousel_next:'Next', submit_ok:'Submitted successfully. We will contact you soon!',
+    job_duty:'Responsibilities', job_req:'Requirements',
+    footer_desc:'Where wood rests · made for home. A brand built on original design and ergonomics.',
+    footer_nav_title:'Quick links', footer_about:'About', footer_contact_title:'Contact',
+    footer_addr:'Addr: 1 Furniture Ave, Demo City', footer_tel:'Tel: 400-000-0000', footer_email:'Email: hello@tp.example',
+    footer_copy:'© 2026 Qimu Home · Prototype',
+  },
+};
+
+/* ============ 数据 ============ */
+const banners = [
+  { title:{zh:'让每一寸木，都成为栖息的理由',en:'Let every piece of wood become a reason to rest'}, sub:{zh:'栖木家居集研发、制造、销售于一体，以原创设计与人体工学打造可传承的家居空间。',en:'Qimu Home integrates R&D, manufacturing and retail, crafting heirloom living spaces.'}, tone:'linear-gradient(135deg,#4A3225,#6B4A35)', img:'banner-brand.png', link:'products' },
+  { title:{zh:'新案例展示 · 真实项目见实力',en:'Case Studies · real projects'}, sub:{zh:'从全屋定制到办公空间，看 栖木如何落地美好生活。',en:'From whole-home to offices, see how Qimu delivers.'}, tone:'linear-gradient(135deg,#6B4A35,#A9744F)', img:'banner-cases.png', link:'cases' },
+  { title:{zh:'加入 栖木 · 与好设计同行',en:'Join Qimu · build with good design'}, sub:{zh:'社会招聘与校园招聘同步开启，期待与你共建美好人居。',en:'Experienced & campus hiring open now.'}, tone:'linear-gradient(135deg,#3A2C22,#8A6A47)', img:'banner-recruit.png', link:'recruit' },
+];
+const series = [
+  { id:'xiyu', zh:'原木「栖语」', en:'Oak Whisper' },
+  { id:'yuemu', zh:'轻奢「悦木」', en:'Lume Wood' },
+  { id:'chanqi',zh:'新中式「禅栖」', en:'Zen Nest' },
+  { id:'yunmian',zh:'软体「云眠」', en:'Cloud Rest' },
+  { id:'jianjie',zh:'办公「简界」', en:'Plain Desk' },
+];
+const products = [
+  { id:1, s:'xiyu', name:{zh:'栖语 餐桌',en:'Whisper Table'}, tone:'linear-gradient(135deg,#C9A57B,#8A6A47)', desc:{zh:'北美黑胡桃实木，温润触感与利落线条并存。',en:'Solid black walnut with warm touch and clean lines.'}, params:[{k:{zh:'材质',en:'Material'},v:{zh:'黑胡桃实木',en:'Walnut'}},{k:{zh:'尺寸',en:'Size'},v:{zh:'160×90×75cm',en:'160×90×75cm'}}] },
+  { id:2, s:'xiyu', name:{zh:'栖语 单椅',en:'Whisper Chair'}, tone:'linear-gradient(135deg,#D8C3A5,#A9744F)', desc:{zh:'人体工学靠背，久坐不累。',en:'Ergonomic backrest for long sitting.'}, params:[{k:{zh:'材质',en:'Material'},v:{zh:'胡桃+布艺',en:'Walnut+Fabric'}}] },
+  { id:3, s:'yuemu', name:{zh:'悦木 沙发',en:'Lume Sofa'}, tone:'linear-gradient(135deg,#B9A18C,#6B4A35)', desc:{zh:'轻奢皮质与金属脚，提升空间高级感。',en:'Low-saturation leather and metal feet.'}, params:[{k:{zh:'材质',en:'Material'},v:{zh:'头层牛皮',en:'Leather'}}] },
+  { id:4, s:'yuemu', name:{zh:'悦木 边几',en:'Lume Side Table'}, tone:'linear-gradient(135deg,#CBB79C,#8A6A47)', desc:{zh:'圆角设计，轻奢质感。',en:'Rounded side table with luxe finish.'}, params:[{k:{zh:'材质',en:'Material'},v:{zh:'岩板+金属',en:'Stone+Metal'}}] },
+  { id:5, s:'chanqi', name:{zh:'禅栖 茶台',en:'Zen Tea Table'}, tone:'linear-gradient(135deg,#9CA98C,#5E6B4F)', desc:{zh:'新中式禅意，原木纹理与留白美学。',en:'Zen-inspired tea table with minimalist grain.'}, params:[{k:{zh:'材质',en:'Material'},v:{zh:'老榆木',en:'Elm'}}] },
+  { id:6, s:'chanqi', name:{zh:'禅栖 屏风',en:'Zen Screen'}, tone:'linear-gradient(135deg,#AEB89E,#6E7A5C)', desc:{zh:'可折叠屏风，分隔空间亦成景。',en:'Foldable screen that divides and decorates.'}, params:[{k:{zh:'材质',en:'Material'},v:{zh:'竹木',en:'Bamboo'}}] },
+  { id:7, s:'yunmian', name:{zh:'云眠 床',en:'Cloud Bed'}, tone:'linear-gradient(135deg,#D9CFC2,#A08C77)', desc:{zh:'高回弹软包床头，舒展体态。',en:'Padded headboard for restful sleep.'}, params:[{k:{zh:'材质',en:'Material'},v:{zh:'软包+实木',en:'Upholstery+Wood'}}] },
+  { id:8, s:'yunmian', name:{zh:'云眠 床垫',en:'Cloud Mattress'}, tone:'linear-gradient(135deg,#E5DCCF,#B6A48E)', desc:{zh:'独立弹簧+乳胶，静音贴合。',en:'Pocket spring with latex, quiet.'}, params:[{k:{zh:'材质',en:'Material'},v:{zh:'乳胶弹簧',en:'Latex Spring'}}] },
+  { id:9, s:'jianjie', name:{zh:'简界 办公桌',en:'Plain Desk'}, tone:'linear-gradient(135deg,#B7ADA0,#6B4A35)', desc:{zh:'极简桌面，隐藏走线。',en:'Minimal desk with cable management.'}, params:[{k:{zh:'材质',en:'Material'},v:{zh:'环保板材',en:'Eco board'}}] },
+  { id:10, s:'jianjie', name:{zh:'简界 办公椅',en:'Plain Chair'}, tone:'linear-gradient(135deg,#C7BBA8,#8A6A47)', desc:{zh:'可调节腰托，长时间办公更轻松。',en:'Adjustable lumbar support.'}, params:[{k:{zh:'材质',en:'Material'},v:{zh:'网布+铝合金',en:'Mesh+Alloy'}}] },
+];
+const cases = [
+  { id:1, cat:{zh:'全屋定制',en:'Whole-home'}, title:{zh:'滨江别墅全屋定制',en:'Riverside Villa'}, tone:'linear-gradient(135deg,#B9A18C,#5E6B4F)', summary:{zh:'原木与轻奢混搭，打造温润而有质感的居所。',en:'Oak & luxe mix for a warm, refined home.'}, body:{zh:'项目以「栖语」「悦木」系列为主，覆盖客餐厅与卧室，强调材质统一与动线流畅。',en:'Built on Whisper & Lume collections across living and bedroom.'} },
+  { id:2, cat:{zh:'软装搭配',en:'Soft furnishing'}, title:{zh:'样板间软装方案',en:'Model Home'}, tone:'linear-gradient(135deg,#D8C3A5,#A9744F)', summary:{zh:'以「云眠」软体系列营造松弛卧室氛围。',en:'Cloud Rest line for a relaxed bedroom.'}, body:{zh:'通过软包与低饱和色调，弱化硬装边界，提升空间温度。',en:'Upholstery and low-saturation tones soften the space.'} },
+  { id:3, cat:{zh:'办公空间',en:'Office'}, title:{zh:'创意园办公空间',en:'Creative Park Office'}, tone:'linear-gradient(135deg,#B7ADA0,#6B4A35)', summary:{zh:'「简界」系列构建专注高效的办公环境。',en:'Plain Desk line for a focused office.'}, body:{zh:'极简桌面与人体工学椅，配合隐藏走线，提升协作效率。',en:'Minimal desks and ergonomic chairs with cable management.'} },
+];
+const news = [
+  { id:1, cat:'company', date:'2026-06-20', title:{zh:'栖木家居获年度原创设计奖',en:'Qimu Home wins Annual Original Design Award'}, summary:{zh:'凭借「禅栖」系列斩获行业原创设计大奖。',en:'Zen collection earned the top original design honor.'}, body:{zh:'本届评选聚焦设计与可持续，栖木以自然纹理与人体工学平衡获得认可。',en:'Jury focused on design and sustainability; Qimu stood out.'} },
+  { id:2, cat:'company', date:'2026-05-25', title:{zh:'夏季新品「云眠」系列上市',en:'Summer launch: Cloud Rest'}, summary:{zh:'软体系列全新上市，主打舒适睡眠。',en:'New soft-furniture line for better sleep.'}, body:{zh:'「云眠」包含床、床垫与软包单椅，营造松弛卧室氛围。',en:'Cloud Rest includes beds, mattresses and lounge chairs.'} },
+  { id:3, cat:'industry', date:'2026-04-12', title:{zh:'家居行业绿色智造趋势',en:'Green smart manufacturing trend'}, summary:{zh:'环保与数字化成为家居制造主线。',en:'Sustainability & digitalization lead furniture making.'}, body:{zh:'从开料到包装全流程数字化，单位能耗持续下降。',en:'Full-process digitalization cuts energy use.'} },
+  { id:4, cat:'industry', date:'2026-03-08', title:{zh:'2026 家居消费洞察',en:'2026 home consumption insights'}, summary:{zh:'消费者更看重原创设计与长期价值。',en:'Buyers value original design & long-term value.'}, body:{zh:'年轻家庭倾向可传承、可定制的家居方案。',en:'Young families prefer heirloom, customizable solutions.'} },
+];
+const jobs = [
+  { id:1, type:'social', title:{zh:'家居设计师',en:'Furniture Designer'}, dept:{zh:'设计中心',en:'Design'}, loc:{zh:'上海',en:'Shanghai'}, duty:{zh:'负责系列家具外观与结构设计。',en:'Own外观 & structure design of collections.'}, req:{zh:'本科及以上学历，3 年家居设计经验。',en:'Bachelor+, 3y furniture design.'} },
+  { id:2, type:'social', title:{zh:'销售经理',en:'Sales Manager'}, dept:{zh:'渠道部',en:'Channel'}, loc:{zh:'北京',en:'Beijing'}, duty:{zh:'负责区域经销商拓展与维护。',en:'Own regional distributor development.'}, req:{zh:'5 年家居销售经验，有团队管理经验。',en:'5y sales, team leadership.'} },
+  { id:3, type:'campus', title:{zh:'管培生（生产方向）',en:'Trainee (Production)'}, dept:{zh:'制造中心',en:'Mfg'}, loc:{zh:'佛山',en:'Foshan'}, duty:{zh:'轮岗学习智造产线管理。',en:'Rotate through smart-line management.'}, req:{zh:'2026 届本科及以上，机械/工业工程优先。',en:'2026 grad, ME/IE preferred.'} },
+  { id:4, type:'campus', title:{zh:'设计助理（校招）',en:'Design Assistant'}, dept:{zh:'设计中心',en:'Design'}, loc:{zh:'上海',en:'Shanghai'}, duty:{zh:'协助设计师完成方案与打样。',en:'Support designers on concepts & samples.'}, req:{zh:'2026 届，工业设计/家具设计相关。',en:'2026 grad, industrial/furniture design.'} },
+];
+const milestones = [
+  { year:'1953', t:{zh:'品牌始创',en:'Founded'}, d:{zh:'以木作起家，专注实木家具。',en:'Started as a woodworking workshop.'} },
+  { year:'1998', t:{zh:'智造升级',en:'Smart upgrade'}, d:{zh:'引入首条自动化产线。',en:'First automated line.'} },
+  { year:'2015', t:{zh:'原创设计',en:'Original design'}, d:{zh:'成立自有设计中心。',en:'In-house design center.'} },
+  { year:'2026', t:{zh:'走向海外',en:'Going global'}, d:{zh:'产品进入多个海外市场。',en:'Products enter overseas markets.'} },
+];
+const honors = ['中国驰名商标','绿色工厂认证','原创设计大奖','质量信得过企业','出口名牌','智能制造示范'];
+
+/* ============ 状态 ============ */
+const state = { lang:'zh', page:'home', series:'all', q:'', pid:null, nid:null, ncat:'company', jid:null, jtype:'social', cid:null, slide:0, bookingOk:false, applyOk:false };
+const T = (f)=> (typeof f==='object' ? f[state.lang] : f);
+const app = document.getElementById('app');
+let carouselTimer = null;
+
+/* ============ 渲染 ============ */
+function applyI18n(){
+  document.documentElement.lang = state.lang;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{ el.textContent = t[state.lang][el.dataset.i18n]; });
+  document.getElementById('langToggle').textContent = state.lang==='zh' ? 'EN' : '中';
+  document.querySelectorAll('.nav-link').forEach(a=>a.classList.toggle('active', a.dataset.action===state.page));
+}
+
+function setPage(p, extra){
+  Object.assign(state, { page:p, pid:null, nid:null, cid:null, jid:null, bookingOk:false, applyOk:false, series:'all', q:'' });
+  if(extra){ Object.assign(state, extra); }
+  document.getElementById('mobileMenu').classList.add('hidden');
+  const map = { home:renderHome, products:renderProducts, 'product-detail':renderProductDetail, cases:renderCases, 'case-detail':renderCaseDetail, news:renderNews, 'news-detail':renderNewsDetail, recruit:renderRecruit, 'job-detail':renderJobDetail, 'about-qimu':renderAboutTP, 'about-history':renderHistory, 'about-brand':renderBrand, 'about-booking':renderBooking, 'about-contact':renderContact };
+  (map[p]||renderHome)();
+  applyI18n(); window.scrollTo({top:0,behavior:'instant'});
+}
+
+function statsHTML(){ const s=i=>t[state.lang]['stat'+i], l=i=>t[state.lang]['stat'+i+'_l'];
+  return `<div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+    ${[1,2,3,4].map(i=>`<div class="text-center"><div class="font-serif text-3xl md:text-4xl text-walnut">${s(i)}</div><div class="text-sm text-muted mt-1">${l(i)}</div></div>`).join('')}
+  </div>`;
+}
+
+function heroCarousel(){
+  const b = banners[state.slide];
+  return `<section class="rounded-3xl overflow-hidden relative text-cream min-h-[420px] md:min-h-[520px] flex items-stretch" style="background:${T(b.tone)||b.tone}">
+    <div class="flex-1 px-6 md:px-14 py-16 md:py-24 flex flex-col justify-center max-w-2xl">
+      <div class="text-sm tracking-widest text-cream/70" data-i18n="hero_eyebrow"></div>
+      <h1 class="font-serif text-3xl md:text-5xl leading-tight mt-4">${T(b.title)}</h1>
+      <p class="mt-5 text-cream/85 leading-relaxed">${T(b.sub)}</p>
+      <button data-action="${b.link}" class="focus-ring mt-8 self-start inline-flex items-center gap-2 rounded-md bg-cream text-walnut-dark px-5 py-3 font-medium min-h-[44px] hover:bg-cream/90 transition">
+        <span data-i18n="hero_view"></span><span aria-hidden="true">→</span>
+      </button>
+    </div>
+    <button data-action="${b.link}" aria-label="${T(b.title)}" class="group relative hidden md:block flex-1 focus-ring overflow-hidden">
+      <img src="${b.img}" alt="${T(b.title)}" class="absolute inset-0 w-full h-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" />
+      <span class="absolute inset-0 bg-gradient-to-l from-transparent to-walnut-dark/10"></span>
+      <span class="absolute bottom-4 right-4 inline-flex items-center justify-center w-10 h-10 rounded-full bg-cream/90 text-walnut-dark text-lg opacity-0 group-hover:opacity-100 transition" aria-hidden="true">→</span>
+    </button>
+    <button data-action="carousel-prev" class="absolute left-3 top-1/2 -translate-y-1/2 focus-ring rounded-full w-10 h-10 bg-cream/20 hover:bg-cream/40 text-cream z-10" aria-label="${t[state.lang].carousel_prev}">‹</button>
+    <button data-action="carousel-next" class="absolute right-3 top-1/2 -translate-y-1/2 focus-ring rounded-full w-10 h-10 bg-cream/20 hover:bg-cream/40 text-cream z-10" aria-label="${t[state.lang].carousel_next}">›</button>
+    <div class="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 z-10">
+      ${banners.map((_,i)=>`<button data-action="carousel-dot" data-i="${i}" class="focus-ring w-2.5 h-2.5 rounded-full ${i===state.slide?'bg-cream':'bg-cream/40'}" aria-label="slide ${i+1}"></button>`).join('')}
+    </div>
+  </section>`;
+}
+function startCarousel(){ if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  clearInterval(carouselTimer); carouselTimer = setInterval(()=>{ state.slide=(state.slide+1)%banners.length; if(state.page==='home'){ renderHome(); applyI18n(); } }, 5000); }
+
+function renderHome(){
+  const adv = [
+    {t:'adv1_t',d:'adv1_d',icon:'<path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M3 21l3-3 3 3-3 3z"/>'},
+    {t:'adv2_t',d:'adv2_d',icon:'<path d="M6 11a6 6 0 0112 0v5H6z"/><path d="M5 16h14v3H5z"/>'},
+    {t:'adv3_t',d:'adv3_d',icon:'<rect x="4" y="4" width="16" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'},
+    {t:'adv4_t',d:'adv4_d',icon:'<path d="M12 21s-7-4.5-7-10a4 4 0 017-2 4 4 0 017 2c0 5.5-7 10-7 10z"/>'},
+  ];
+  const seriesCards = series.map(s=>`<button data-action="series" data-id="${s.id}" class="card-hover focus-ring rounded-xl overflow-hidden bg-white border border-line text-left">
+      <div class="h-32 ph" style="background:linear-gradient(135deg,#C9A57B,#6B4A35)"></div>
+      <div class="p-4 font-serif text-lg">${T(s)}</div></button>`).join('');
+  const caseItems = cases.slice(0,3).map(c=>`<button data-action="case-detail" data-id="${c.id}" class="card-hover focus-ring rounded-xl overflow-hidden bg-white border border-line text-left">
+      <div class="h-36 ph" style="background:${c.tone}"></div><div class="p-4"><div class="text-xs text-muted">${T(c.cat)}</div><div class="font-serif text-lg mt-1">${T(c.title)}</div></div></button>`).join('');
+  const newsItems = news.slice(0,3).map(n=>`<a href="#" data-action="news-detail" data-id="${n.id}" class="block card-hover focus-ring rounded-xl bg-white border border-line p-5 hover:border-walnut">
+      <div class="text-xs text-muted">${n.date}</div><div class="font-serif text-lg mt-1">${T(n.title)}</div>
+      <p class="text-sm text-muted mt-2 line-clamp-2">${T(n.summary)}</p></a>`).join('');
+  app.innerHTML = `
+  ${heroCarousel()}
+  <section class="mt-12">${statsHTML()}</section>
+  <section class="mt-16">
+    <h2 class="font-serif text-2xl md:text-3xl text-center" data-i18n="adv_title"></h2>
+    <p class="text-center text-muted mt-1" data-i18n="adv_sub"></p>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mt-8">
+      ${adv.map(a=>`<div class="card-hover focus-ring rounded-xl bg-white border border-line p-6">
+        <span class="inline-flex w-12 h-12 items-center justify-center rounded-lg bg-walnut/10 text-walnut">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">${a.icon}</svg></span>
+        <h3 class="font-serif text-xl mt-4">${t[state.lang][a.t]}</h3>
+        <p class="text-sm text-muted mt-2 leading-relaxed">${t[state.lang][a.d]}</p></div>`).join('')}
+    </div>
+  </section>
+  <section class="mt-16">
+    <div class="flex items-end justify-between">
+      <h2 class="font-serif text-2xl md:text-3xl" data-i18n="series_title"></h2>
+      <button data-action="products" class="text-sm text-walnut hover:underline focus-ring" data-i18n="more"></button>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 mt-6">${seriesCards}</div>
+  </section>
+  <section class="mt-16">
+    <div class="flex items-end justify-between">
+      <h2 class="font-serif text-2xl md:text-3xl" data-i18n="case_title"></h2>
+      <button data-action="cases" class="text-sm text-walnut hover:underline focus-ring" data-i18n="more"></button>
+    </div>
+    <div class="grid md:grid-cols-3 gap-5 mt-6">${caseItems}</div>
+  </section>
+  <section class="mt-16">
+    <div class="flex items-end justify-between">
+      <h2 class="font-serif text-2xl md:text-3xl" data-i18n="news_title"></h2>
+      <button data-action="news" class="text-sm text-walnut hover:underline focus-ring" data-i18n="more"></button>
+    </div>
+    <div class="grid md:grid-cols-3 gap-5 mt-6">${newsItems}</div>
+  </section>`;
+  startCarousel();
+}
+
+function renderProducts(){
+  const chipsHTML = ()=> [{id:'all',zh:t[state.lang].series_all,en:t[state.lang].series_all},...series].map(s=>`<button data-action="series" data-id="${s.id}" class="focus-ring rounded-full px-4 py-2 text-sm border min-h-[40px] ${state.series===s.id?'bg-walnut text-cream border-walnut':'border-line hover:bg-white'}">${T(s)}</button>`).join('');
+  const gridHTML = ()=> {
+    const q = state.q.trim().toLowerCase();
+    const list = products.filter(p=> (state.series==='all'||p.s===state.series) && (q===''|| (T(p.name)+' '+T(series.find(s=>s.id===p.s))).toLowerCase().includes(q)));
+    if(!list.length) return `<div class="col-span-full text-muted py-12 text-center" data-i18n="no_result"></div>`;
+    return list.map(p=>`<button data-action="product-detail" data-id="${p.id}" class="card-hover focus-ring rounded-xl overflow-hidden bg-white border border-line text-left">
+      <div class="h-44 ph" style="background:${p.tone}" role="img" aria-label="${T(p.name)}"></div>
+      <div class="p-4"><div class="text-xs text-muted">${T(series.find(s=>s.id===p.s))}</div>
+      <div class="font-serif text-lg mt-1">${T(p.name)}</div></div></button>`).join('');
+  };
+  app.innerHTML = `
+  <section>
+    <h1 class="font-serif text-3xl md:text-4xl" data-i18n="series_title"></h1>
+    <p class="text-muted mt-1" data-i18n="series_sub"></p>
+    <div id="chips" class="flex flex-wrap gap-2 mt-6">${chipsHTML()}</div>
+    <input id="searchInput" type="search" placeholder="${t[state.lang].search_ph}" aria-label="${t[state.lang].search_ph}"
+      class="mt-5 w-full md:w-80 focus-ring rounded-md border border-line px-4 py-2.5 min-h-[44px]" value="${state.q}"/>
+    <div id="productGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 mt-6">${gridHTML()}</div>
+  </section>`;
+  document.getElementById('searchInput').addEventListener('input', e=>{ state.q=e.target.value; document.getElementById('productGrid').innerHTML = gridHTML(); });
+}
+
+function renderProductDetail(){
+  const p = products.find(x=>x.id===state.pid); if(!p){ setPage('products'); return; }
+  const rel = products.filter(x=>x.s===p.s && x.id!==p.id).slice(0,4);
+  const params = p.params.map(pr=>`<div class="flex justify-between border-b border-line py-2"><span class="text-muted">${T(pr.k)}</span><span>${T(pr.v)}</span></div>`).join('');
+  app.innerHTML = `
+  <button data-action="products" class="focus-ring text-sm text-walnut hover:underline" data-i18n="back"></button>
+  <section class="grid md:grid-cols-2 gap-8 mt-4">
+    <div class="h-72 md:h-96 rounded-2xl ph" style="background:${p.tone}" role="img" aria-label="${T(p.name)}"></div>
+    <div>
+      <div class="text-sm text-muted">${T(series.find(s=>s.id===p.s))}</div>
+      <h1 class="font-serif text-3xl mt-1">${T(p.name)}</h1>
+      <p class="mt-4 leading-relaxed text-ink/90">${T(p.desc)}</p>
+      <div class="mt-6 max-w-sm">${params}</div>
+    </div>
+  </section>
+  ${rel.length?`<section class="mt-14"><h2 class="font-serif text-2xl" data-i18n="related"></h2>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-5">
+      ${rel.map(r=>`<button data-action="product-detail" data-id="${r.id}" class="card-hover focus-ring rounded-xl overflow-hidden bg-white border border-line text-left">
+        <div class="h-28 ph" style="background:${r.tone}"></div><div class="p-3 font-serif">${T(r.name)}</div></button>`).join('')}
+    </div></section>`:''}`;
+}
+
+function renderCases(){
+  const items = cases.map(c=>`<button data-action="case-detail" data-id="${c.id}" class="card-hover focus-ring rounded-xl overflow-hidden bg-white border border-line text-left">
+    <div class="h-44 ph" style="background:${c.tone}"></div>
+    <div class="p-5"><div class="text-xs text-muted">${T(c.cat)}</div><div class="font-serif text-xl mt-1">${T(c.title)}</div>
+    <p class="text-sm text-muted mt-2 line-clamp-2">${T(c.summary)}</p></div></button>`).join('');
+  app.innerHTML = `<section><h1 class="font-serif text-3xl md:text-4xl" data-i18n="case_title"></h1>
+    <p class="text-muted mt-1" data-i18n="case_sub"></p>
+    <div class="grid md:grid-cols-3 gap-5 mt-8">${items}</div></section>`;
+}
+function renderCaseDetail(){
+  const c = cases.find(x=>x.id===state.cid); if(!c){ setPage('cases'); return; }
+  app.innerHTML = `
+  <button data-action="cases" class="focus-ring text-sm text-walnut hover:underline" data-i18n="back"></button>
+  <section class="grid md:grid-cols-2 gap-8 mt-4">
+    <div class="h-72 md:h-96 rounded-2xl ph" style="background:${c.tone}" role="img" aria-label="${T(c.title)}"></div>
+    <div>
+      <div class="text-sm text-muted">${T(c.cat)}</div>
+      <h1 class="font-serif text-3xl mt-1">${T(c.title)}</h1>
+      <p class="mt-4 leading-relaxed text-ink/90">${T(c.body)}</p>
+    </div>
+  </section>`;
+}
+
+function renderNews(){
+  const tabs = [{k:'company',l:'news_company'},{k:'industry',l:'news_industry'}];
+  const items = news.filter(n=>n.cat===state.ncat).map(n=>`<a href="#" data-action="news-detail" data-id="${n.id}" class="card-hover focus-ring rounded-xl bg-white border border-line p-6 block hover:border-walnut">
+    <div class="text-xs text-muted">${n.date}</div><h3 class="font-serif text-xl mt-1">${T(n.title)}</h3>
+    <p class="text-sm text-muted mt-2 line-clamp-2">${T(n.summary)}</p></a>`).join('');
+  app.innerHTML = `
+  <section><h1 class="font-serif text-3xl md:text-4xl" data-i18n="news_title"></h1>
+    <p class="text-muted mt-1" data-i18n="news_sub"></p>
+    <div class="flex gap-2 mt-6">
+      ${tabs.map(tb=>`<button data-action="news-tab" data-cat="${tb.k}" class="focus-ring rounded-full px-4 py-2 text-sm border min-h-[40px] ${state.ncat===tb.k?'bg-walnut text-cream border-walnut':'border-line hover:bg-white'}" data-i18n="${tb.l}"></button>`).join('')}
+    </div>
+    <div class="grid md:grid-cols-2 gap-5 mt-8">${items||`<div class="col-span-full text-muted py-12 text-center" data-i18n="empty"></div>`}</div></section>`;
+}
+function renderNewsDetail(){
+  const n = news.find(x=>x.id===state.nid); if(!n){ setPage('news'); return; }
+  app.innerHTML = `
+  <button data-action="news" data-cat="${n.cat}" class="focus-ring text-sm text-walnut hover:underline" data-i18n="back"></button>
+  <article class="max-w-3xl mx-auto mt-4">
+    <div class="text-xs text-muted">${n.date} · ${n.cat==='company'?t[state.lang].news_company:t[state.lang].news_industry}</div>
+    <h1 class="font-serif text-3xl md:text-4xl mt-2">${T(n.title)}</h1>
+    <p class="mt-5 text-lg leading-relaxed text-ink/90">${T(n.body)}</p>
+  </article>`;
+}
+
+function renderRecruit(){
+  const tabs = [{k:'social',l:'recruit_social'},{k:'campus',l:'recruit_campus'}];
+  const items = jobs.filter(j=>j.type===state.jtype).map(j=>`<button data-action="job-detail" data-id="${j.id}" class="card-hover focus-ring rounded-xl bg-white border border-line p-6 text-left block w-full hover:border-walnut">
+    <div class="flex items-center justify-between"><h3 class="font-serif text-xl">${T(j.title)}</h3><span class="text-xs text-muted">${T(j.loc)}</span></div>
+    <div class="text-sm text-muted mt-2">${T(j.dept)} · ${T(j.loc)}</div>
+    <div class="mt-3 text-sm text-walnut" data-i18n="view_detail"></div></button>`).join('');
+  app.innerHTML = `
+  <section><h1 class="font-serif text-3xl md:text-4xl" data-i18n="recruit_title"></h1>
+    <p class="text-muted mt-1" data-i18n="recruit_sub"></p>
+    <div class="flex gap-2 mt-6">
+      ${tabs.map(tb=>`<button data-action="recruit-tab" data-jtype="${tb.k}" class="focus-ring rounded-full px-4 py-2 text-sm border min-h-[40px] ${state.jtype===tb.k?'bg-walnut text-cream border-walnut':'border-line hover:bg-white'}" data-i18n="${tb.l}"></button>`).join('')}
+    </div>
+    <div class="grid md:grid-cols-2 gap-5 mt-8">${items||`<div class="col-span-full text-muted py-12 text-center" data-i18n="empty"></div>`}</div></section>`;
+}
+function renderJobDetail(){
+  const j = jobs.find(x=>x.id===state.jid); if(!j){ setPage('recruit'); return; }
+  app.innerHTML = `
+  <button data-action="recruit" data-jtype="${j.type}" class="focus-ring text-sm text-walnut hover:underline" data-i18n="back"></button>
+  <section class="max-w-3xl mx-auto mt-4">
+    <h1 class="font-serif text-3xl">${T(j.title)}</h1>
+    <div class="text-sm text-muted mt-2">${T(j.dept)} · ${T(j.loc)}</div>
+    <h2 class="font-serif text-xl mt-6" data-i18n="job_duty"></h2>
+    <div class="mt-2 leading-relaxed text-ink/90">${T(j.duty)}</div>
+    <h2 class="font-serif text-xl mt-6" data-i18n="job_req"></h2>
+    <div class="mt-2 leading-relaxed text-ink/90">${T(j.req)}</div>
+    ${state.applyOk ? `<div class="mt-8 rounded-xl bg-walnut/10 border border-walnut/30 p-5 text-walnut font-medium">${t[state.lang].submit_ok}</div>`
+      : `<button data-action="apply-open" data-id="${j.id}" class="focus-ring rounded-md bg-walnut text-cream px-5 py-3 font-medium mt-8 min-h-[44px]" data-i18n="apply"></button>
+         <div id="applyForm" class="hidden mt-6 rounded-2xl bg-white border border-line p-6 space-y-4">
+           <input id="a_name" class="focus-ring w-full rounded-md border border-line px-4 py-2.5 min-h-[44px]" placeholder="${t[state.lang].apply_name}" required/>
+           <input id="a_phone" class="focus-ring w-full rounded-md border border-line px-4 py-2.5 min-h-[44px]" placeholder="${t[state.lang].apply_phone}" required/>
+           <input id="a_email" class="focus-ring w-full rounded-md border border-line px-4 py-2.5 min-h-[44px]" placeholder="${t[state.lang].apply_email}" required/>
+           <input id="a_resume" class="focus-ring w-full rounded-md border border-line px-4 py-2.5 min-h-[44px]" placeholder="${t[state.lang].apply_resume}"/>
+           <textarea id="a_msg" rows="3" class="focus-ring w-full rounded-md border border-line px-4 py-2.5" placeholder="${t[state.lang].apply_msg}"></textarea>
+           <button data-action="apply-submit" class="focus-ring rounded-md bg-walnut text-cream px-5 py-3 font-medium min-h-[44px]" data-i18n="apply_submit"></button>
+         </div>`}
+  </section>`;
+}
+
+function renderAboutTP(){
+  app.innerHTML = `<section class="max-w-3xl mx-auto">
+    <h1 class="font-serif text-3xl md:text-4xl" data-i18n="about_qimu_title"></h1>
+    <p class="mt-5 text-lg leading-relaxed text-ink/90" data-i18n="about_qimu_intro"></p></section>`;
+}
+function renderHistory(){
+  app.innerHTML = `<section class="mt-14 max-w-4xl mx-auto">
+    <h2 class="font-serif text-2xl" data-i18n="history_title"></h2>
+    <div class="mt-10 relative">
+      <!-- 桌面端横线 -->
+      <div class="hidden md:block absolute top-3 left-0 right-0 h-0.5 bg-line"></div>
+      <!-- 移动端竖线 -->
+      <div class="md:hidden absolute left-2 top-3 bottom-3 w-0.5 bg-line"></div>
+      <div class="flex flex-col md:flex-row gap-8 md:gap-0 relative">
+        ${milestones.map(m=>`<div class="flex-1 md:text-center relative md:pt-8 pl-10 md:pl-2">
+          <span class="hidden md:block absolute top-2 left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-walnut z-10"></span>
+          <span class="md:hidden absolute left-0 top-1 w-4 h-4 rounded-full bg-walnut"></span>
+          <div class="font-serif text-xl text-walnut md:mt-4">${m.year}</div>
+          <div class="font-medium mt-1">${T(m.t)}</div>
+          <div class="text-sm text-muted mt-1">${T(m.d)}</div>
+        </div>`).join('')}
+      </div>
+    </div></section>`;
+}
+function renderBrand(){
+  app.innerHTML = `<section class="mt-14 max-w-3xl mx-auto bg-white border border-line rounded-2xl p-8">
+    <h2 class="font-serif text-2xl" data-i18n="brand_title"></h2>
+    <p class="mt-3 leading-relaxed text-ink/90" data-i18n="brand_text"></p></section>
+  <section class="mt-14 max-w-4xl mx-auto">
+    <h2 class="font-serif text-2xl" data-i18n="honor_title"></h2>
+    <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mt-6">${honors.map(h=>`<div class="rounded-xl bg-white border border-line p-5 text-center font-medium">${T(h)}</div>`).join('')}</div>
+  </section>
+  <section class="mt-14 max-w-3xl mx-auto bg-white border border-line rounded-2xl p-8">
+    <h2 class="font-serif text-2xl" data-i18n="culture_title"></h2>
+    <p class="mt-3 leading-relaxed text-ink/90" data-i18n="brand_text"></p>
+  </section>`;
+}
+function renderBooking(){
+  app.innerHTML = `<section class="max-w-2xl mx-auto">
+    <h1 class="font-serif text-3xl md:text-4xl" data-i18n="booking_title"></h1>
+    <p class="text-muted mt-1" data-i18n="booking_sub"></p>
+    ${state.bookingOk ? `<div class="mt-8 rounded-xl bg-walnut/10 border border-walnut/30 p-5 text-walnut font-medium">${t[state.lang].submit_ok}</div>`
+      : `<form id="bookingForm" class="mt-8 rounded-2xl bg-white border border-line p-6 space-y-4">
+          <input id="b_name" class="focus-ring w-full rounded-md border border-line px-4 py-2.5 min-h-[44px]" placeholder="${t[state.lang].booking_name}" required/>
+          <input id="b_phone" class="focus-ring w-full rounded-md border border-line px-4 py-2.5 min-h-[44px]" placeholder="${t[state.lang].booking_phone}" required/>
+          <input id="b_email" class="focus-ring w-full rounded-md border border-line px-4 py-2.5 min-h-[44px]" placeholder="${t[state.lang].booking_email}"/>
+          <select id="b_type" class="focus-ring w-full rounded-md border border-line px-4 py-2.5 min-h-[44px]">
+            <option>${t[state.lang].booking_type1}</option><option>${t[state.lang].booking_type2}</option><option>${t[state.lang].booking_type3}</option>
+          </select>
+          <input id="b_expect" class="focus-ring w-full rounded-md border border-line px-4 py-2.5 min-h-[44px]" placeholder="${t[state.lang].booking_expect}"/>
+          <textarea id="b_msg" rows="3" class="focus-ring w-full rounded-md border border-line px-4 py-2.5" placeholder="${t[state.lang].booking_msg}"></textarea>
+          <button type="submit" class="focus-ring rounded-md bg-walnut text-cream px-5 py-3 font-medium min-h-[44px]" data-i18n="booking_submit"></button>
+        </form>`}
+  </section>`;
+}
+function renderContact(){
+  app.innerHTML = `<section class="max-w-3xl mx-auto">
+    <h1 class="font-serif text-3xl md:text-4xl" data-i18n="contact_title"></h1>
+    <p class="text-muted mt-1" data-i18n="contact_sub"></p>
+    <div class="grid sm:grid-cols-2 gap-4 mt-8">
+      <div class="rounded-xl bg-white border border-line p-5"><div class="text-sm text-muted" data-i18n="c_addr"></div><div class="mt-1">${t[state.lang].footer_addr.replace(/^地址：/,'').replace(/^Addr: /,'')}</div></div>
+      <div class="rounded-xl bg-white border border-line p-5"><div class="text-sm text-muted" data-i18n="c_tel"></div><div class="mt-1">400-000-0000</div></div>
+      <div class="rounded-xl bg-white border border-line p-5"><div class="text-sm text-muted" data-i18n="c_email"></div><div class="mt-1">hello@tp.example</div></div>
+      <div class="rounded-xl bg-white border border-line p-5"><div class="text-sm text-muted" data-i18n="c_hours"></div><div class="mt-1">09:00–18:00</div></div>
+    </div>
+    <div class="mt-6 h-64 rounded-2xl ph flex items-center justify-center text-cream/80" style="background:linear-gradient(135deg,#8A6A47,#4A3225)" role="img" aria-label="${t[state.lang].c_map}">
+      <span class="font-serif text-lg" data-i18n="c_map"></span></div>
+  </section>`;
+}
+
+/* ============ 事件 ============ */
+document.addEventListener('click', e=>{
+  const a = e.target.closest('[data-action]'); if(!a) return; e.preventDefault();
+  const act = a.dataset.action;
+  if(act==='home') setPage('home');
+  else if(act==='products') setPage('products');
+  else if(act==='cases') setPage('cases');
+  else if(act==='news') setPage('news', { ncat: a.dataset.cat||'company' });
+  else if(act==='recruit') setPage('recruit', { jtype: a.dataset.jtype||'social' });
+  else if(act==='about-qimu') setPage('about-qimu');
+  else if(act==='about-history') setPage('about-history');
+  else if(act==='about-brand') setPage('about-brand');
+  else if(act==='about-booking') setPage('about-booking');
+  else if(act==='about-contact') setPage('about-contact');
+  else if(act==='menu') document.getElementById('mobileMenu').classList.toggle('hidden');
+  else if(act==='series'){ state.series=a.dataset.id; renderProducts(); applyI18n(); }
+  else if(act==='product-detail'){ state.pid=+a.dataset.id; state.page='product-detail'; renderProductDetail(); applyI18n(); window.scrollTo({top:0}); }
+  else if(act==='case-detail'){ state.cid=+a.dataset.id; state.page='case-detail'; renderCaseDetail(); applyI18n(); window.scrollTo({top:0}); }
+  else if(act==='news-detail'){ state.nid=+a.dataset.id; state.page='news-detail'; renderNewsDetail(); applyI18n(); window.scrollTo({top:0}); }
+  else if(act==='news-tab'){ state.ncat=a.dataset.cat; renderNews(); applyI18n(); }
+  else if(act==='recruit-tab'){ state.jtype=a.dataset.jtype; renderRecruit(); applyI18n(); }
+  else if(act==='job-detail'){ state.jid=+a.dataset.id; state.page='job-detail'; renderJobDetail(); applyI18n(); window.scrollTo({top:0}); }
+  else if(act==='apply-open'){ state.jid=+a.dataset.id; renderJobDetail(); document.getElementById('applyForm').classList.remove('hidden'); applyI18n(); }
+  else if(act==='apply-submit'){ e.preventDefault(); const f=document.getElementById('applyForm'); if(!f.querySelector('#a_name').value||!f.querySelector('#a_phone').value){ alert('请填写姓名与手机号'); return; } state.applyOk=true; renderJobDetail(); applyI18n(); window.scrollTo({top:0}); }
+  else if(act==='carousel-prev'){ state.slide=(state.slide-1+banners.length)%banners.length; renderHome(); }
+  else if(act==='carousel-next'){ state.slide=(state.slide+1)%banners.length; renderHome(); }
+  else if(act==='carousel-dot'){ state.slide=+a.dataset.i; renderHome(); }
+});
+document.getElementById('langToggle').addEventListener('click', ()=>{ state.lang = state.lang==='zh'?'en':'zh';
+  const map = { home:renderHome, products:renderProducts, 'product-detail':renderProductDetail, cases:renderCases, 'case-detail':renderCaseDetail, news:renderNews, 'news-detail':renderNewsDetail, recruit:renderRecruit, 'job-detail':renderJobDetail, 'about-qimu':renderAboutTP, 'about-history':renderHistory, 'about-brand':renderBrand, 'about-booking':renderBooking, 'about-contact':renderContact };
+  (map[state.page]||renderHome)(); applyI18n();
+});
+document.addEventListener('submit', e=>{
+  if(e.target.id==='bookingForm'){ e.preventDefault();
+    if(!e.target.querySelector('#b_name').value||!e.target.querySelector('#b_phone').value){ alert('请填写姓名与手机号'); return; }
+    state.bookingOk=true; renderBooking(); applyI18n(); window.scrollTo({top:0});
+  }
+});
+
+/* 初始 */
+setPage('home');
+</script>
+</body>
+</html>

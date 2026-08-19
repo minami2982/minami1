@@ -1,0 +1,30 @@
+# 前端镜像构建上下文 = qimu-website/ 根，以下条目不进入构建上下文
+# 避免宿主机已存在的 node_modules（pnpm 符号链接农场）等被 COPY 进镜像，
+# 产生指向宿主路径的悬空软链，覆盖容器内 pnpm install 结果（典型症状 vite: not found）。
+
+# 依赖与缓存
+**/node_modules
+**/.venv
+**/.cache
+**/.pnpm-store
+
+# 构建产物（容器内会重新 build）
+**/dist
+
+# 后端代码（前端镜像不需要，且体积大）
+backend/
+
+# 数据库 / 上传 / 密钥
+**/*.db
+**/*.sqlite3
+uploads/
+**/.env
+**/*.local
+
+# 版本控制
+.git
+**/.git
+
+# Python 缓存
+**/__pycache__
+**/*.pyc

@@ -1,0 +1,73 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ===== 前台全局样式（对齐 UIUX 规范 §3/§4） ===== */
+
+:root {
+  --z-nav: 50;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-cream text-ink font-sans antialiased;
+}
+
+/* 卡片悬停：translateY(-4px) 浮起，不位移布局（UIUX §3.3） */
+@layer components {
+  .card-hover {
+    @apply transition-all duration-200;
+  }
+  .card-hover:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(75, 50, 37, 0.12);
+  }
+
+  /* 焦点环（UIUX §4.11） */
+  .focus-ring:focus-visible {
+    outline: 2px solid #6b4a35;
+    outline-offset: 2px;
+  }
+
+  /* 导航下划线动画（UIUX §3.4） */
+  .nav-link {
+    position: relative;
+  }
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -4px;
+    width: 100%;
+    height: 2px;
+    background: #6b4a35;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.2s;
+  }
+  .nav-link:hover::after,
+  .nav-link.active::after {
+    transform: scaleX(1);
+  }
+
+  /* 下拉面板 */
+  .dropdown-panel {
+    transition: opacity 0.18s, transform 0.18s;
+  }
+}
+
+/* 尊重动效偏好（UIUX §4.9） */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
