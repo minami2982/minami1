@@ -16,7 +16,7 @@ export default function Login() {
     try {
       await login(values.username, values.password);
       message.success('登录成功');
-      navigate('/admin', { replace: true });
+      navigate('/', { replace: true });
     } catch (e) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const msg = (e as any)?.response?.data?.message || '登录失败';

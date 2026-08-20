@@ -9,31 +9,34 @@ import type { HomeData } from '../api/types';
 import { EmptyState } from '../components/UI';
 
 // ---------- Hero 上下页轮播（UIUX §4.2.1） ----------
-function HeroCarousel({ home }: { home: HomeData }) {
+function HeroCarousel({ home }: { home: HomeData | null | undefined }) {
   const [index, setIndex] = useState(0);
   const timerRef = useRef<number | null>(null);
-  const banners = home.banners;
+  // 健壮性守卫：home 可能为 null/undefined（API 失败时 useQuery 的 data 会短暂为 undefined），
+  // 此处用可选链避免 'Cannot read properties of undefined (reading length)' 崩溃整个 React 树。
+  const banners = home?.banners ?? [];
+  const len = banners.length;
 
   // 自动轮播 5s，尊重 prefers-reduced-motion（L323-324）
   useEffect(() => {
-    if (banners.length <= 1) return;
+    if (len <= 1) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     timerRef.current = window.setInterval(() => {
-      setIndex((i) => (i + 1) % banners.length);
+      setIndex((i) => (i + 1) % len);
     }, 5000);
     return () => {
       if (timerRef.current) window.clearInterval(timerRef.current);
     };
-  }, [banners.length]);
+  }, [len]);
 
-  if (banners.length === 0) {
+  if (len === 0) {
     return <div className="rounded-3xl min-h-[420px] md:min-h-[520px] flex items-center justify-center bg-walnut-dark text-cream/80">—</div>;
   }
 
-  const current = banners[index % banners.length];
+  const current = banners[index % len];
   const bgStyle = current.image ? undefined : { background: current.tone || 'linear-gradient(135deg,#4A3225,#6B4A35)' };
-  const prev = () => setIndex((i) => (i - 1 + banners.length) % banners.length);
-  const next = () => setIndex((i) => (i + 1) % banners.length);
+  const prev = () => setIndex((i) => (i - 1 + len) % len);
+  const next = () => setIndex((i) => (i + 1) % len);
 
   return (
     <div

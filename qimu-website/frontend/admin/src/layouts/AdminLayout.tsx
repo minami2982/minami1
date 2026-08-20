@@ -28,39 +28,39 @@ interface MenuItem {
 }
 
 const MENUS: MenuItem[] = [
-  { key: 'dashboard', label: '仪表盘', icon: <DashboardOutlined />, to: '/admin' },
+  { key: 'dashboard', label: '仪表盘', icon: <DashboardOutlined />, to: '/' },
   {
     key: 'products',
     label: '产品管理',
     icon: <AppstoreOutlined />,
     children: [
-      { key: 'products', label: '空间分类', to: '/admin/categories' },
-      { key: 'products', label: '产品管理', to: '/admin/products' },
+      { key: 'products', label: '空间分类', to: '/categories' },
+      { key: 'products', label: '产品管理', to: '/products' },
     ],
   },
-  { key: 'cases', label: '案例管理', icon: <PictureOutlined />, to: '/admin/cases' },
-  { key: 'news', label: '新闻管理', icon: <FileTextOutlined />, to: '/admin/news' },
+  { key: 'cases', label: '案例管理', icon: <PictureOutlined />, to: '/cases' },
+  { key: 'news', label: '新闻管理', icon: <FileTextOutlined />, to: '/news' },
   {
     key: 'jobs',
     label: '招聘管理',
     icon: <TeamOutlined />,
     children: [
-      { key: 'jobs', label: '职位管理', to: '/admin/jobs' },
-      { key: 'jobs', label: '应聘管理', to: '/admin/applicants' },
+      { key: 'jobs', label: '职位管理', to: '/jobs' },
+      { key: 'jobs', label: '应聘管理', to: '/applicants' },
     ],
   },
-  { key: 'bookings', label: '预约管理', icon: <CalendarOutlined />, to: '/admin/bookings' },
+  { key: 'bookings', label: '预约管理', icon: <CalendarOutlined />, to: '/bookings' },
   {
     key: 'pages',
     label: '页面内容',
     icon: <ProfileOutlined />,
     children: [
-      { key: 'pages', label: '首页轮播图', to: '/admin/banners' },
-      { key: 'pages', label: '关于栖木', to: '/admin/pages/about' },
-      { key: 'pages', label: '品牌介绍', to: '/admin/pages/brand' },
-      { key: 'pages', label: '发展历程', to: '/admin/milestones' },
-      { key: 'pages', label: '荣誉资质', to: '/admin/honors' },
-      { key: 'pages', label: '站点设置', to: '/admin/settings' },
+      { key: 'pages', label: '首页轮播图', to: '/banners' },
+      { key: 'pages', label: '关于栖木', to: '/pages/about' },
+      { key: 'pages', label: '品牌介绍', to: '/pages/brand' },
+      { key: 'pages', label: '发展历程', to: '/milestones' },
+      { key: 'pages', label: '荣誉资质', to: '/honors' },
+      { key: 'pages', label: '站点设置', to: '/settings' },
     ],
   },
   {
@@ -68,8 +68,8 @@ const MENUS: MenuItem[] = [
     label: '系统管理',
     icon: <SafetyOutlined />,
     children: [
-      { key: 'users', label: '管理员账号', to: '/admin/users' },
-      { key: 'users', label: '角色权限', to: '/admin/roles' },
+      { key: 'users', label: '管理员账号', to: '/users' },
+      { key: 'users', label: '角色权限', to: '/roles' },
     ],
   },
 ];

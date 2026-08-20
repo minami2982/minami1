@@ -8,11 +8,11 @@ import { fetchDashboard } from '../api';
 import StatusTag from '../components/StatusTag';
 
 const QUICK_LINKS = [
-  { label: '+ 新增分类', to: '/admin/categories' },
-  { label: '+ 新增产品', to: '/admin/products' },
-  { label: '+ 新增案例', to: '/admin/cases' },
-  { label: '+ 新增新闻', to: '/admin/news' },
-  { label: '+ 新增职位', to: '/admin/jobs' },
+  { label: '+ 新增分类', to: '/categories' },
+  { label: '+ 新增产品', to: '/products' },
+  { label: '+ 新增案例', to: '/cases' },
+  { label: '+ 新增新闻', to: '/news' },
+  { label: '+ 新增职位', to: '/jobs' },
 ];
 
 export default function Dashboard() {
@@ -79,7 +79,7 @@ export default function Dashboard() {
                 ))}
               </div>
             )}
-            <Link to="/admin/bookings" className="inline-block mt-3 text-sm text-primary">
+            <Link to="/bookings" className="inline-block mt-3 text-sm text-primary">
               查看全部预约 →
             </Link>
           </Card>
@@ -103,7 +103,7 @@ export default function Dashboard() {
                 ))}
               </div>
             )}
-            <Link to="/admin/applicants" className="inline-block mt-3 text-sm text-primary">
+            <Link to="/applicants" className="inline-block mt-3 text-sm text-primary">
               查看全部应聘 →
             </Link>
           </Card>

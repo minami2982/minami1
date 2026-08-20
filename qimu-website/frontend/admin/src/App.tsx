@@ -31,7 +31,7 @@ function RequireAuth({ children }: { children: ReactNode }) {
 
 function RequireModule({ module, children }: { module: string; children: ReactNode }) {
   if (!canAccess(module)) {
-    return <Navigate to="/admin" replace />;
+    return <Navigate to="/" replace />;
   }
   return <>{children}</>;
 }
@@ -41,7 +41,7 @@ export default function App() {
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route
-        path="/admin"
+        path="/"
         element={
           <RequireAuth>
             <AdminLayout />
@@ -65,7 +65,7 @@ export default function App() {
         <Route path="users" element={<RequireModule module="users"><Users /></RequireModule>} />
         <Route path="roles" element={<RequireModule module="users"><Roles /></RequireModule>} />
       </Route>
-      <Route path="*" element={<Navigate to="/admin" replace />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }

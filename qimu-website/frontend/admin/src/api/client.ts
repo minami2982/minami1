@@ -46,8 +46,8 @@ client.interceptors.response.use(
         original.headers = { ...original.headers, Authorization: `Bearer ${newToken}` };
         return client(original);
       }
-      // 刷新失败：跳登录页
-      window.location.href = '/login';
+      // 刷新失败：跳登录页（后台 base=/admin/，必须带前缀，否则 404）
+      window.location.href = '/admin/login';
     }
     return Promise.reject(error);
   },

@@ -39,6 +39,18 @@ def create_category(
     user: AdminUser = Depends(require_role(*CONTENT_ROLES)),
     db: Session = Depends(get_db),
 ) -> Category:
+    # name_zh 唯一性校验（trim 后精确匹配生效中分类，防止重复"书房"类脏数据）
+    name_zh = (payload.name_zh or "").strip()
+    if name_zh:
+        dup = db.scalar(
+            select(Category).where(
+                Category.name_zh == name_zh,
+                Category.status == "online",
+                Category.is_activate.is_(True),
+            )
+        )
+        if dup:
+            raise conflict(f"分类名已存在（中文）：{name_zh}")
     if payload.slug:
         exists = db.scalar(select(Category).where(Category.slug == payload.slug))
         if exists:
@@ -62,6 +74,19 @@ def update_category(
     if cat is None:
         raise not_found("分类不存在")
     data = payload.model_dump(exclude_unset=True)
+    # 改名时同样校验唯一性
+    new_name_zh = (data.get("name_zh") or "").strip() if "name_zh" in data else None
+    if new_name_zh and new_name_zh != (cat.name_zh or "").strip():
+        dup = db.scalar(
+            select(Category).where(
+                Category.name_zh == new_name_zh,
+                Category.id != cid,
+                Category.status == "online",
+                Category.is_activate.is_(True),
+            )
+        )
+        if dup:
+            raise conflict(f"分类名已存在（中文）：{new_name_zh}")
     if data.get("slug") and data["slug"] != cat.slug:
         exists = db.scalar(
             select(Category).where(Category.slug == data["slug"], Category.id != cid)
