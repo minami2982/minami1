@@ -1,19 +1,8 @@
 /**
- * API Client：axios 实例 + 语言参数注入（技术文档 §6.2.3）
- * - baseURL /api
- * - 每个请求自动注入 lang（从 localStorage 读取）
+ * API Client：axios 实例 + 语言参数注入
+ * 中国演示版：固定注入 lang=zh（不再读取 localStorage、不提供切换）
  */
 import axios from 'axios';
-
-const LANG_KEY = 'qimu_lang';
-
-export function getLang(): 'zh' | 'en' {
-  return (localStorage.getItem(LANG_KEY) as 'zh' | 'en') || 'zh';
-}
-
-export function setLang(lang: 'zh' | 'en') {
-  localStorage.setItem(LANG_KEY, lang);
-}
 
 const client = axios.create({
   baseURL: '/api',
@@ -21,7 +10,8 @@ const client = axios.create({
 });
 
 client.interceptors.request.use((config) => {
-  config.params = { ...config.params, lang: getLang() };
+  // 中国演示版：始终请求中文回退内容（服务端按 lang=zh 返回）
+  config.params = { ...config.params, lang: 'zh' };
   return config;
 });
 

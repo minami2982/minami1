@@ -1,11 +1,9 @@
 /**
- * 顶部导航（UIUX §4.1.1-4.1.2）：Logo + 5 个一级菜单下拉 + 语言切换 + 移动端汉堡
+ * 顶部导航（UIUX §4.1.1-4.1.2）：Logo + 5 个一级菜单下拉 + 移动端汉堡
  */
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { setLang } from '../api/client';
-import i18n from '../i18n';
 
 interface MenuChild {
   label: string;
@@ -64,14 +62,8 @@ function ChevronIcon() {
 }
 
 export default function Navbar() {
-  const { t, i18n: i18nInstance } = useTranslation();
+  const { t } = useTranslation();
   const [mobileOpen, setMobileOpen] = useState(false);
-
-  const toggleLang = () => {
-    const next: 'zh' | 'en' = i18nInstance.language === 'en' ? 'zh' : 'en';
-    setLang(next);
-    i18n.changeLanguage(next);
-  };
 
   const closeMobile = () => setMobileOpen(false);
 
@@ -126,15 +118,8 @@ export default function Navbar() {
           )}
         </nav>
 
-        {/* 右侧：语言切换 + 汉堡 */}
+        {/* 右侧：汉堡（仅移动端） */}
         <div className="flex items-center gap-2 ml-auto">
-          <button
-            onClick={toggleLang}
-            className="min-h-[44px] px-3 rounded-md text-sm font-medium text-walnut border border-walnut/30 hover:bg-walnut/10 focus-ring"
-            aria-label="切换语言"
-          >
-            {t('nav.switchLang')}
-          </button>
           <button
             className="lg:hidden min-h-[44px] w-11 flex items-center justify-center text-ink hover:text-walnut focus-ring"
             onClick={() => setMobileOpen(!mobileOpen)}
