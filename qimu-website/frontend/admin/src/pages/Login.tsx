@@ -1,15 +1,19 @@
 /**
- * 后台登录页（UIUX §5.1）：深色渐变 + 白卡 + 演示账号提示
+ * 后台登录页（UIUX §5.1）：深色渐变 + 白卡 + 演示账号提示 + 忘记密码
  */
 import { useState } from 'react';
-import { Button, Form, Input, message } from 'antd';
-import { LockOutlined, UserOutlined } from '@ant-design/icons';
+import { Button, Form, Input, Modal, message } from 'antd';
+import { LockOutlined, MailOutlined, UserOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
-import { login } from '../api';
+import { login, passwordApi } from '../api';
+import { errMsg } from '../api/client';
 
 export default function Login() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
+  const [forgotOpen, setForgotOpen] = useState(false);
+  const [forgotForm] = Form.useForm();
+  const [forgotLoading, setForgotLoading] = useState(false);
 
   const onFinish = async (values: { username: string; password: string }) => {
     setLoading(true);
@@ -23,6 +27,24 @@ export default function Login() {
       message.error(msg);
     } finally {
       setLoading(false);
+    }
+  };
+
+  // 忘记密码：提交账号+邮箱（邮件服务预留，当前返回统一提示防账号枚举）
+  const onForgot = async (values: { username: string; email: string }) => {
+    setForgotLoading(true);
+    try {
+      const r = await passwordApi.forgot(values.username, values.email);
+      Modal.success({
+        title: '已提交申请',
+        content: r.message,
+      });
+      forgotForm.resetFields();
+      setForgotOpen(false);
+    } catch (e) {
+      message.error(errMsg(e));
+    } finally {
+      setForgotLoading(false);
     }
   };
 
@@ -54,6 +76,15 @@ export default function Login() {
           </Form.Item>
         </Form>
 
+        <div className="flex justify-center mb-4">
+          <a
+            className="text-xs text-primary hover:underline"
+            onClick={() => setForgotOpen(true)}
+          >
+            忘记密码？
+          </a>
+        </div>
+
         <div className="mt-4 rounded bg-probg p-3 text-xs text-muted leading-relaxed">
           演示账号（连续失败 5 次锁定 15 分钟）：
           <br />· 超级管理员：admin / admin123
@@ -61,6 +92,30 @@ export default function Login() {
           <br />· HR 运营：hr / hr123
         </div>
       </div>
+
+      {/* 忘记密码弹窗 */}
+      <Modal
+        title="找回密码"
+        open={forgotOpen}
+        onCancel={() => setForgotOpen(false)}
+        footer={null}
+        destroyOnClose
+      >
+        <p className="text-sm text-muted mb-4">
+          请输入您的用户名与注册邮箱。当前邮件服务尚未接入，提交后将生成重置凭据（预留流程）。
+        </p>
+        <Form form={forgotForm} layout="vertical" onFinish={onForgot}>
+          <Form.Item label="用户名" name="username" rules={[{ required: true, message: '请输入用户名' }]}>
+            <Input prefix={<UserOutlined />} placeholder="用户名" />
+          </Form.Item>
+          <Form.Item label="注册邮箱" name="email" rules={[{ required: true, type: 'email', message: '请输入正确的邮箱' }]}>
+            <Input prefix={<MailOutlined />} placeholder="注册时填写的邮箱" />
+          </Form.Item>
+          <Button type="primary" htmlType="submit" block loading={forgotLoading} style={{ height: 40 }}>
+            提交找回申请
+          </Button>
+        </Form>
+      </Modal>
     </div>
   );
 }

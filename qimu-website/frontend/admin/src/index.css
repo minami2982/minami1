@@ -1,4 +1,7 @@
 /* 后台全局样式：AntD 为主，Tailwind 工具类为辅（已禁用 preflight） */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 body {
   margin: 0;

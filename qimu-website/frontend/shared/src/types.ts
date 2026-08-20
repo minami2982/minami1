@@ -53,6 +53,7 @@ export interface Product extends BaseFields {
   product_no: string | null;
   name_zh: string;
   name_en: string | null;
+  price: number | null;
   params: ProductParam[] | null;
   desc_zh: string | null;
   desc_en: string | null;

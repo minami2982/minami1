@@ -82,6 +82,13 @@ export default function Products() {
                 {p.series && <span className="text-xs text-muted">{p.series}</span>}
                 <h3 className="mt-1 font-serif text-lg text-walnut-dark line-clamp-1">{p.name}</h3>
                 {p.product_no && <p className="mt-1 text-xs text-muted">{p.product_no}</p>}
+                {/* 价格（后台可编辑；为空则不显示） */}
+                {p.price != null && (
+                  <p className="mt-1.5 font-medium text-walnut">
+                    <span className="text-xs align-top">¥</span>
+                    {p.price.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  </p>
+                )}
               </div>
             </Link>
           ))}

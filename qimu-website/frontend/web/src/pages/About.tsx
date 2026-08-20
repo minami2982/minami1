@@ -4,7 +4,7 @@
  */
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useHonors, useMilestones, usePageBlocks, useBooking, useSettings } from '../api';
+import { useHonors, useMilestones, usePageBlocks, useBooking, useFeedback, useSettings } from '../api';
 import { EmptyState, PageHeader } from '../components/UI';
 import { sanitizeHtml } from '../utils/sanitize';
 
@@ -260,6 +260,40 @@ export function Contact() {
   const { t } = useTranslation();
   const { data: settings } = useSettings();
   const s = settings || {};
+  const feedback = useFeedback();
+  const [fbSuccess, setFbSuccess] = useState(false);
+  const [fbErr, setFbErr] = useState('');
+  const [fbForm, setFbForm] = useState({
+    name: '',
+    contact: '',
+    category: 'product',
+    content: '',
+  });
+  const fbSet = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
+    setFbForm((f) => ({ ...f, [k]: e.target.value }));
+
+  // 客户反馈提交：写入 feedback 表，后台「反馈管理」实时可见
+  const fbSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFbErr('');
+    if (!fbForm.name.trim() || !fbForm.contact.trim() || !fbForm.content.trim()) {
+      setFbErr(t('recruit.required'));
+      return;
+    }
+    try {
+      await feedback.mutateAsync({
+        name: fbForm.name,
+        contact: fbForm.contact,
+        category: fbForm.category,
+        content: fbForm.content,
+        source: 'contact-page',
+      });
+      setFbSuccess(true);
+    } catch (ex) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      setFbErr((ex as any)?.response?.data?.message || t('common.empty'));
+    }
+  };
 
   const items = [
     { label: t('about.address'), value: s.address },
@@ -267,6 +301,8 @@ export function Contact() {
     { label: t('about.emailLabel'), value: s.email },
     { label: t('about.businessHours'), value: s.business_hours },
   ];
+
+  const inputCls = 'w-full rounded-md border border-line px-4 py-2.5 min-h-[44px] bg-white focus:outline-none focus:ring-2 focus:ring-walnut/40';
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6">
@@ -278,6 +314,52 @@ export function Contact() {
             <div className="mt-2 text-ink">{it.value || '—'}</div>
           </div>
         ))}
+      </div>
+
+      {/* 客户反馈表单（提交后后台反馈管理可见） */}
+      <div className="max-w-4xl mx-auto pb-12">
+        <div className="rounded-2xl border border-line bg-white p-6 md:p-8">
+          <h2 className="font-serif text-2xl text-walnut-dark">{t('about.feedbackTitle')}</h2>
+          <p className="mt-1 text-sm text-muted">{t('about.feedbackSubtitle')}</p>
+          {fbSuccess ? (
+            <div className="mt-6 rounded-xl bg-walnut/10 border border-walnut/30 text-walnut px-6 py-5 text-center">
+              {t('about.feedbackSuccess')}
+            </div>
+          ) : (
+            <form onSubmit={fbSubmit} className="mt-6 grid sm:grid-cols-2 gap-4">
+              <div>
+                <label className="text-sm text-muted">{t('about.feedbackName')} *</label>
+                <input value={fbForm.name} onChange={fbSet('name')} className={inputCls} />
+              </div>
+              <div>
+                <label className="text-sm text-muted">{t('about.feedbackContact')} *</label>
+                <input value={fbForm.contact} onChange={fbSet('contact')} className={inputCls} />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="text-sm text-muted">{t('about.feedbackCategory')}</label>
+                <select value={fbForm.category} onChange={fbSet('category')} className={inputCls}>
+                  {(t('about.feedbackCategories', { returnObjects: true }) as string[]).map((c, i) => (
+                    <option key={c} value={['product', 'service', 'cooperate', 'general'][i]}>{c}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="sm:col-span-2">
+                <label className="text-sm text-muted">{t('about.feedbackContent')} *</label>
+                <textarea rows={4} value={fbForm.content} onChange={fbSet('content')} className={inputCls} />
+              </div>
+              {fbErr && <p className="sm:col-span-2 text-sm text-danger">{fbErr}</p>}
+              <div className="sm:col-span-2">
+                <button
+                  type="submit"
+                  disabled={feedback.isPending}
+                  className="min-h-[44px] px-8 rounded-md bg-walnut text-cream text-sm font-medium hover:bg-walnut-dark disabled:opacity-50"
+                >
+                  {feedback.isPending ? t('common.loading') : t('common.submit')}
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
       </div>
 
       {/* 地图占位（无 Key 降级静态块+文字，UIUX §4.7 L574） */}

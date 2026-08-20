@@ -28,3 +28,25 @@ class TokenResponse(BaseModel):
     token_type: str = "bearer"
     expires_in: int
     user: UserBrief
+
+
+# ==================== 密码管理 ====================
+class ChangePasswordRequest(BaseModel):
+    """自助修改密码：需验证原密码"""
+
+    old_password: str = Field(min_length=1, max_length=100)
+    new_password: str = Field(min_length=6, max_length=100)
+
+
+class ForgotPasswordRequest(BaseModel):
+    """忘记密码（邮箱找回）：提交账号邮箱生成重置令牌"""
+
+    username: str = Field(min_length=1, max_length=50)
+    email: str = Field(min_length=1, max_length=100)
+
+
+class ResetPasswordRequest(BaseModel):
+    """用重置令牌设置新密码"""
+
+    token: str = Field(min_length=1)
+    new_password: str = Field(min_length=6, max_length=100)

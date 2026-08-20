@@ -80,6 +80,7 @@ def list_products(
                 product_no=r.product_no,
                 category_name=pick(cat, "name", l) if cat else None,
                 summary=(pick(r, "desc", l) or "")[:120] or None,
+                price=float(r.price) if r.price is not None else None,
                 is_top=r.is_top,
             )
         )
@@ -126,6 +127,7 @@ def get_product(
         images=row.images,
         params=row.params,
         desc=pick(row, "desc", l),
+        price=float(row.price) if row.price is not None else None,
         is_top=row.is_top,
         related=[
             {

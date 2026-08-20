@@ -5,19 +5,22 @@
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { auth, canAccess } from '../api/auth';
 import { logout } from '../api';
+import ChangePasswordModal from '../components/ChangePasswordModal';
 import {
   AppstoreOutlined,
   CalendarOutlined,
   DashboardOutlined,
   FileTextOutlined,
+  KeyOutlined,
   LogoutOutlined,
+  MessageOutlined,
   PictureOutlined,
   ProfileOutlined,
   SafetyOutlined,
   TeamOutlined,
   UserOutlined,
 } from '@ant-design/icons';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 
 interface MenuItem {
   key: string; // 权限模块
@@ -50,6 +53,7 @@ const MENUS: MenuItem[] = [
     ],
   },
   { key: 'bookings', label: '预约管理', icon: <CalendarOutlined />, to: '/bookings' },
+  { key: 'bookings', label: '客户反馈', icon: <MessageOutlined />, to: '/feedbacks' },
   {
     key: 'pages',
     label: '页面内容',
@@ -83,6 +87,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/admin/jobs': '职位管理',
   '/admin/applicants': '应聘管理',
   '/admin/bookings': '预约管理',
+  '/admin/feedbacks': '客户反馈',
   '/admin/banners': '首页轮播图',
   '/admin/pages/about': '关于栖木',
   '/admin/pages/brand': '品牌介绍',
@@ -105,6 +110,7 @@ export default function AdminLayout() {
   const navigate = useNavigate();
   const user = auth.getUser();
   const role = user?.role || '';
+  const [pwdOpen, setPwdOpen] = useState(false);
 
   const menus = filterMenu(MENUS, role);
 
@@ -179,6 +185,13 @@ export default function AdminLayout() {
             </span>
             <span className="text-sm text-ink">{user?.name || user?.username}</span>
             <button
+              onClick={() => setPwdOpen(true)}
+              className="flex items-center gap-1 text-sm text-muted hover:text-primary"
+              title="修改密码"
+            >
+              <KeyOutlined />
+            </button>
+            <button
               onClick={handleLogout}
               className="flex items-center gap-1 text-sm text-muted hover:text-primary"
               title="退出登录"
@@ -187,6 +200,9 @@ export default function AdminLayout() {
             </button>
           </div>
         </header>
+
+        {/* 修改密码弹窗 */}
+        <ChangePasswordModal open={pwdOpen} onClose={() => setPwdOpen(false)} />
 
         {/* 内容区 */}
         <main className="flex-1 p-5 overflow-y-auto">

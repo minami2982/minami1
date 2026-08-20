@@ -18,6 +18,7 @@ export interface PublicProductListItem {
   product_no: string | null;
   category_name: string | null;
   summary: string | null;
+  price: number | null;
   is_top: boolean;
 }
 
@@ -31,6 +32,7 @@ export interface PublicProductDetail {
   images: string[] | null;
   params: { k: string; v: string }[] | null;
   desc: string | null;
+  price: number | null;
   is_top: boolean;
   related: { id: number; name: string; cover_url: string | null; series: string | null }[];
 }

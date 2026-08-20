@@ -13,6 +13,7 @@ import NewsPage from './pages/News';
 import Jobs from './pages/Jobs';
 import Applicants from './pages/Applicants';
 import Bookings from './pages/Bookings';
+import Feedbacks from './pages/Feedbacks';
 import Banners from './pages/Banners';
 import PageBlocks from './pages/PageBlocks';
 import Milestones from './pages/Milestones';
@@ -56,6 +57,7 @@ export default function App() {
         <Route path="jobs" element={<RequireModule module="jobs"><Jobs /></RequireModule>} />
         <Route path="applicants" element={<RequireModule module="jobs"><Applicants /></RequireModule>} />
         <Route path="bookings" element={<RequireModule module="bookings"><Bookings /></RequireModule>} />
+        <Route path="feedbacks" element={<RequireModule module="bookings"><Feedbacks /></RequireModule>} />
         <Route path="banners" element={<RequireModule module="pages"><Banners /></RequireModule>} />
         <Route path="pages/about" element={<RequireModule module="pages"><PageBlocks page="about" /></RequireModule>} />
         <Route path="pages/brand" element={<RequireModule module="pages"><PageBlocks page="brand" /></RequireModule>} />

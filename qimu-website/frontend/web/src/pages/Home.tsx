@@ -46,7 +46,7 @@ function HeroCarousel({ home }: { home: HomeData | null | undefined }) {
       {/* 左文案 */}
       <div className="flex-1 flex flex-col justify-center px-8 md:px-14 py-10 text-cream relative z-10">
         <p className="text-xs md:text-sm tracking-widest uppercase text-cream/70 mb-4">
-          {home.settings.hero_eyebrow || '栖木家居 · 原木生活美学'}
+          {home?.settings?.hero_eyebrow || '栖木家居 · 原木生活美学'}
         </p>
         <h1 className="font-serif text-3xl md:text-5xl font-semibold leading-tight">
           {current.title}

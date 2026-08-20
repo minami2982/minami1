@@ -100,6 +100,12 @@ export default function Products() {
     { title: 'English', dataIndex: 'name_en', width: 150, render: (v: string | null) => v || '—' },
     { title: '系列', dataIndex: 'series', width: 90, render: (v: string | null) => v || '—' },
     { title: '编号', dataIndex: 'product_no', width: 130, render: (v: string | null) => v || '—' },
+    {
+      title: '价格',
+      dataIndex: 'price',
+      width: 110,
+      render: (v: number | null) => (v != null ? `¥ ${v.toLocaleString('zh-CN', { minimumFractionDigits: 2 })}` : '—'),
+    },
     { title: '图片', dataIndex: 'images', width: 70, render: (v: string[] | null) => (v?.length ?? 0) },
     { title: '排序', dataIndex: 'sort_order', width: 60 },
     { title: '置顶', dataIndex: 'is_top', width: 60, render: (v: boolean) => (v ? '★' : '') },
@@ -174,6 +180,9 @@ export default function Products() {
             </Form.Item>
             <Form.Item name="category_id" label="空间分类（必填）" rules={[{ required: true, message: '请选择分类' }]}>
               <Select options={(categories?.items || []).map((c: Category) => ({ value: c.id, label: c.name_zh }))} />
+            </Form.Item>
+            <Form.Item name="price" label="价格（元）">
+              <InputNumber min={0} precision={2} className="w-full" placeholder="如 8999.00" />
             </Form.Item>
             <Form.Item name="status" label="状态">
               <Select options={STATUS_OPTIONS} />

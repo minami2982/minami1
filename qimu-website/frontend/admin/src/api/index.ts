@@ -115,6 +115,33 @@ export const bookingsApi = {
   setStatus: (id: number, status: string) => client.put(`/bookings/${id}/status`, { status }),
 };
 
+// ---------- 客户反馈 ----------
+export interface FeedbackRow {
+  id: number;
+  name: string;
+  contact: string;
+  category: string;
+  content: string;
+  source: string | null;
+  status: string;
+  created_date: string;
+}
+
+export const feedbacksApi = {
+  list: (params: { page?: number; page_size?: number; status?: string; q?: string } = {}) =>
+    client.get<PageResult<FeedbackRow>>('/feedbacks', { params }).then((r) => r.data),
+  setStatus: (id: number, status: string) => client.put(`/feedbacks/${id}/status`, { status }),
+  remove: (id: number, hard = false) => client.delete(`/feedbacks/${id}`, { params: { hard } }),
+};
+
+// ---------- 密码管理（当前登录用户） ----------
+export const passwordApi = {
+  change: (oldPassword: string, newPassword: string) =>
+    client.put('/me/password', { old_password: oldPassword, new_password: newPassword }).then((r) => r.data),
+  forgot: (username: string, email: string) =>
+    client.post('/password/forgot', { username, email }).then((r) => r.data),
+};
+
 // ---------- 页面板块 ----------
 export const pagesApi = {
   getBlocks: (key: string) => client.get<PageBlock[]>(`/pages/${key}`).then((r) => r.data),

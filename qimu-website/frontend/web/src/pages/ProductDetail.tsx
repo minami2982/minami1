@@ -80,6 +80,13 @@ export default function ProductDetail() {
           </div>
           <h1 className="mt-3 font-serif text-3xl text-walnut-dark">{p.name}</h1>
           {p.product_no && <p className="mt-2 text-sm text-muted">{t('products.no')}：{p.product_no}</p>}
+          {/* 价格（后台可编辑；为空则不显示） */}
+          {p.price != null && (
+            <p className="mt-3 text-xl font-medium text-walnut">
+              <span className="text-sm align-top">¥</span>
+              {p.price.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            </p>
+          )}
 
           {p.params && p.params.length > 0 && (
             <div className="mt-6">

@@ -30,8 +30,8 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     >
       <AntdApp>
         <QueryClientProvider client={queryClient}>
-          {/* basename 须与 vite base 及 Nginx 托管子路径 /admin/ 一致，否则深链与内部跳转错位 */}
-          <BrowserRouter basename="/admin">
+          {/* basename 跟随构建模式：dev=/（直访 5174），prod=/admin（Nginx 子路径托管） */}
+          <BrowserRouter basename={import.meta.env.PROD ? '/admin' : ''}>
             <App />
           </BrowserRouter>
         </QueryClientProvider>

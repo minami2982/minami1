@@ -84,14 +84,14 @@ r_en = client.get("/api/products?lang=en")
 zh_name = r_zh.json()["items"][0]["name"]
 en_name = r_en.json()["items"][0]["name"]
 check("en 有值时切换", en_name == "Cloud Sofa" and zh_name == "云影沙发", f"[{zh_name}/{en_name}]")
-# 创建一个 en 缺失的分类验证回退
+# 创建一个 en 缺失的分类验证回退（分类名唯一性校验存在，须用唯一名避免与种子"书房"冲突）
 r = client.post("/api/admin/categories", json={
-    "name_zh": "书房", "slug": f"study-room-{_UNIQ}", "cover": "#A9744F", "status": "online"
+    "name_zh": f"书房{_UNIQ}", "slug": f"study-room-{_UNIQ}", "cover": "#A9744F", "status": "online"
 }, headers=auth(ED))
 check("创建分类（仅中文）", r.status_code == 201)
 r_en_cat = client.get("/api/categories?lang=en")
 en_book = [c for c in r_en_cat.json() if c["slug"] == f"study-room-{_UNIQ}"]
-check("en 缺失回退 zh", bool(en_book) and en_book[0]["name"] == "书房")
+check("en 缺失回退 zh", bool(en_book) and en_book[0]["name"] == f"书房{_UNIQ}")
 
 print("== 3. 新闻时间窗 ==")
 r = client.get("/api/news?cat=company")

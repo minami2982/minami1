@@ -129,6 +129,16 @@ export function useBooking() {
   });
 }
 
+// ---------- 客户反馈（联系页提交 → 后台反馈管理） ----------
+export function useFeedback() {
+  return useMutation({
+    mutationFn: async (data: Record<string, unknown>) => {
+      const r = await client.post('/feedback', data);
+      return r.data as { id: number; message: string };
+    },
+  });
+}
+
 // ---------- 页面内容 ----------
 export function usePageBlocks(key: 'about' | 'brand') {
   return useQuery({

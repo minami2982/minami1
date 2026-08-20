@@ -59,6 +59,7 @@ class ProductCreate(BaseModel):
     product_no: str | None = Field(default=None, max_length=50)
     name_zh: str = Field(min_length=1, max_length=150)
     name_en: str | None = Field(default=None, max_length=150)
+    price: float | None = Field(default=None, ge=0)  # 元，可空，不允许负数
     params: list[ProductParam] | None = None
     desc_zh: str | None = None
     desc_en: str | None = None
@@ -75,6 +76,7 @@ class ProductUpdate(BaseModel):
     product_no: str | None = None
     name_zh: str | None = None
     name_en: str | None = None
+    price: float | None = Field(default=None, ge=0)  # 元，可空，不允许负数
     params: list[ProductParam] | None = None
     desc_zh: str | None = None
     desc_en: str | None = None
@@ -92,6 +94,7 @@ class ProductOut(ORMModel):
     product_no: str | None
     name_zh: str
     name_en: str | None
+    price: float | None
     params: list[ProductParam] | None
     desc_zh: str | None
     desc_en: str | None
@@ -305,6 +308,30 @@ class StatusUpdate(BaseModel):
     status: str = Field(min_length=1, max_length=20)
 
 
+# ==================== 客户反馈 ====================
+class FeedbackCreate(BaseModel):
+    """前台客户反馈提交（公开接口，无需登录）"""
+
+    name: str = Field(min_length=1, max_length=50)
+    contact: str = Field(min_length=1, max_length=100)  # 手机号或邮箱
+    category: str = Field(
+        default="general", pattern="^(general|product|service|suggestion)$"
+    )
+    content: str = Field(min_length=1, max_length=2000)
+    source: str | None = Field(default=None, max_length=50)
+
+
+class FeedbackOut(ORMModel):
+    id: int
+    name: str
+    contact: str
+    category: str
+    content: str
+    source: str | None
+    status: str
+    created_date: datetime
+
+
 # ==================== 公开响应（lang 回退后） ====================
 class PublicCategory(BaseModel):
     id: int
@@ -323,6 +350,7 @@ class PublicProductListItem(BaseModel):
     product_no: str | None
     category_name: str | None
     summary: str | None
+    price: float | None
     is_top: bool
 
 
@@ -336,6 +364,7 @@ class PublicProductDetail(BaseModel):
     images: list[str] | None
     params: list[ProductParam] | None
     desc: str | None
+    price: float | None
     is_top: bool
     related: list[dict[str, Any]] = []
 

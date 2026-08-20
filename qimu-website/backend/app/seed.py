@@ -156,22 +156,25 @@ def seed_categories(db: Session) -> dict[str, int]:
 def seed_products(db: Session, cat_ids: dict[str, int]) -> None:
     """产品（含 series/product_no/params/images JSON 占位）"""
     items = [
-        ("云影沙发", "Cloud Sofa", cat_ids["客厅"], "原木", "QM-2026-0001",
+        ("云影沙发", "Cloud Sofa", cat_ids["客厅"], "原木", "QM-2026-0001", 8999.00,
          [{"k": "材质", "v": "北美白蜡木"}, {"k": "尺寸", "v": "2100×900×750"}],
          "以圆润弧线与原木纹理，营造松弛的客厅氛围。", "Cloud sofa with rounded lines and natural oak."),
-        ("栖光茶几", "Light Table", cat_ids["客厅"], "原木", "QM-2026-0002",
+        ("栖光茶几", "Light Table", cat_ids["客厅"], "原木", "QM-2026-0002", 2999.00,
          [{"k": "材质", "v": "橡木实木"}, {"k": "尺寸", "v": "1200×600×450"}],
          "极简台面与隐藏收纳，为客厅留出呼吸感。", "Minimalist table with hidden storage."),
-        ("云栖大床", "Cloud Bed", cat_ids["卧室"], "北欧", "QM-2026-0003",
+        ("云栖大床", "Cloud Bed", cat_ids["卧室"], "北欧", "QM-2026-0003", 12999.00,
          [{"k": "材质", "v": "白蜡木 + 环保软包"}, {"k": "尺寸", "v": "1800×2000"}],
          "人体工学靠背与静音床架，安睡每一夜。", "Ergonomic headboard and silent frame."),
-        ("木语餐桌", "Wood Table", cat_ids["餐厅"], "实木", "QM-2026-0004",
+        ("木语餐桌", "Wood Table", cat_ids["餐厅"], "实木", "QM-2026-0004", 4599.00,
          [{"k": "材质", "v": "红橡木"}, {"k": "尺寸", "v": "1600×900×750"}],
          "整板大桌面，温润木纹承载一日三餐。", "Solid oak dining table for family moments."),
     ]
-    for zh, en, cat_id, series, no, params, desc_zh, desc_en in items:
+    for zh, en, cat_id, series, no, price, params, desc_zh, desc_en in items:
         exists = db.scalar(select(Product).where(Product.product_no == no))
         if exists:
+            # 已有记录（幂等）：若价格为空则补默认演示价（数据库迁移后老数据 price=NULL）
+            if exists.price is None:
+                exists.price = price
             continue
         db.add(
             Product(
@@ -180,6 +183,7 @@ def seed_products(db: Session, cat_ids: dict[str, int]) -> None:
                 product_no=no,
                 name_zh=zh,
                 name_en=en,
+                price=price,
                 params=params,
                 desc_zh=f"<p>{desc_zh}</p>",
                 desc_en=f"<p>{desc_en}</p>",
@@ -245,6 +249,16 @@ def seed_news(db: Session) -> None:
     for cat, zh, en, sum_zh, sum_en, source, published, top, pub_at, end_at in items:
         exists = db.scalar(select(News).where(News.title_zh == zh))
         if exists:
+            # 仅「定时演示」新闻需刷新为"明天"（历史 seed 用绝对时间戳，时间推移后已过期，
+            # 若不刷新则"定时不可见"断言随日期漂移而失效；普通历史新闻保持原发布日不变）
+            if "定时" in zh:
+                pt = exists.publish_time
+                # SQLite 读回 publish_time 为 naive → 先补 UTC 再比较
+                if pt is not None and pt.tzinfo is None:
+                    pt = pt.replace(tzinfo=timezone.utc)
+                if pt is None or pt <= now:
+                    exists.publish_time = now + timedelta(days=1)
+                    db.add(exists)
             continue
         db.add(
             News(

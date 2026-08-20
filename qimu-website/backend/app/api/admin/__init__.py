@@ -9,9 +9,11 @@ from . import (
     cases,
     categories,
     dashboard,
+    feedbacks,
     jobs,
     news,
     pages,
+    password,
     products,
     settings,
     upload,
@@ -21,6 +23,7 @@ from . import (
 router = APIRouter()
 for mod in (
     auth,
+    password,
     upload,
     categories,
     products,
@@ -29,6 +32,7 @@ for mod in (
     jobs,
     applicants,
     bookings,
+    feedbacks,
     pages,
     banners,
     settings,

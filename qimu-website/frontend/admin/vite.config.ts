@@ -4,9 +4,9 @@ import path from 'node:path';
 
 // 后台应用：Vite + React + TS + Ant Design
 export default defineConfig({
-  // 后台经 Nginx 子路径 /admin/ 托管，base 必须与托管路径一致，
-  // 否则构建产物以根路径引用 /assets/* 会导致资源 404、后台白屏。
-  base: '/admin/',
+  // base 路由：dev 用 /（直接访问 http://localhost:5174/），prod 用 /admin/（Nginx 子路径托管）
+  // 通过环境变量手动覆盖：VITE_BASE=/admin/ pnpm build（否则默认 dev=/ prod=/admin/）
+  base: process.env.NODE_ENV === 'production' ? '/admin/' : '/',
   plugins: [react()],
   resolve: {
     alias: {
@@ -18,11 +18,12 @@ export default defineConfig({
     port: 5174,
     proxy: {
       '/api': {
-        target: 'http://localhost:8000',
+        // 默认 8000；可用环境变量 VITE_API_TARGET 覆盖（如后端换端口/远程）
+        target: process.env.VITE_API_TARGET || 'http://localhost:8000',
         changeOrigin: true,
       },
       '/uploads': {
-        target: 'http://localhost:8000',
+        target: process.env.VITE_API_TARGET || 'http://localhost:8000',
         changeOrigin: true,
       },
     },

@@ -11,6 +11,7 @@ from sqlalchemy import (
     ForeignKey,
     Integer,
     JSON,
+    Numeric,
     String,
     Text,
 )
@@ -50,6 +51,8 @@ class Product(AuditMixin):
     product_no: Mapped[str | None] = mapped_column(String(50), unique=True, nullable=True)  # SKU
     name_zh: Mapped[str] = mapped_column(String(150), nullable=False)
     name_en: Mapped[str | None] = mapped_column(String(150), nullable=True)
+    # 价格（元，可空）：后台可编辑，前台详情/列表展示（Numeric 兼容 PG/SQLite，decimal 精度 10,2）
+    price: Mapped[float | None] = mapped_column(Numeric(10, 2), nullable=True)
     params: Mapped[list[dict[str, Any]] | None] = mapped_column(JSON, nullable=True)  # [{k,v}]
     desc_zh: Mapped[str | None] = mapped_column(Text, nullable=True)  # 富文本 HTML
     desc_en: Mapped[str | None] = mapped_column(Text, nullable=True)
@@ -159,3 +162,16 @@ class Booking(AuditMixin):
     message: Mapped[str | None] = mapped_column(Text, nullable=True)
     source: Mapped[str | None] = mapped_column(String(50), nullable=True)
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="pending")
+
+
+class Feedback(AuditMixin):
+    """客户反馈/留言（前台联系页提交 → 后台反馈管理；原型「联系我们」扩展需求）§4.8"""
+
+    __tablename__ = "feedback"
+
+    name: Mapped[str] = mapped_column(String(50), nullable=False)  # 客户姓名
+    contact: Mapped[str] = mapped_column(String(100), nullable=False)  # 联系方式（手机/邮箱）
+    category: Mapped[str] = mapped_column(String(30), nullable=False, default="general")  # general/product/service/suggestion
+    content: Mapped[str] = mapped_column(Text, nullable=False)  # 反馈内容
+    source: Mapped[str | None] = mapped_column(String(50), nullable=True)  # 来源页/渠道
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="pending")  # pending/handled/ignored
