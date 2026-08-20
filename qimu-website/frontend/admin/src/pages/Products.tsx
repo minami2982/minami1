@@ -50,11 +50,16 @@ export default function Products() {
   const remove = useMutation({
     mutationFn: ({ id, hard }: { id: number; hard: boolean }) => productsApi.remove(id, hard),
     onSuccess: (_d, v) => {
-      message.success(v.hard ? '已物理删除（图片已清理）' : '已下架');
+      message.success(v.hard ? '产品已物理删除（图片已清理）' : '已下架');
       invalidate();
     },
     onError: (e) => message.error(errMsg(e)),
   });
+
+  // 真删除：物理删除（hard=true）；后端有 SA 权限校验，删除即清理封面/多图
+  const destroy = (row: Product) => {
+    remove.mutate({ id: row.id, hard: true });
+  };
 
   const openEdit = (row: Product | null) => {
     setEditing(row);
@@ -116,8 +121,21 @@ export default function Products() {
       render: (_: unknown, r: Product) => (
         <Space>
           <Button size="small" onClick={() => openEdit(r)}>编辑</Button>
-          <Popconfirm title="确认下架该产品？" onConfirm={() => remove.mutate({ id: r.id, hard: false })}>
-            <Button size="small" danger>下架</Button>
+          <Popconfirm
+            title={
+              <div>
+                <div className="font-medium text-danger">确认删除该产品？</div>
+                <div className="mt-1 text-xs text-muted">
+                  此操作将从数据库中<strong>物理删除</strong>该产品及封面/多图，且不可恢复。
+                </div>
+              </div>
+            }
+            okText="确认删除"
+            okButtonProps={{ danger: true }}
+            cancelText="取消"
+            onConfirm={() => destroy(r)}
+          >
+            <Button size="small" danger>删除</Button>
           </Popconfirm>
         </Space>
       ),

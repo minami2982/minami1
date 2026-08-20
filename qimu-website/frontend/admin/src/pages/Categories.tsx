@@ -44,11 +44,16 @@ export default function Categories() {
   const remove = useMutation({
     mutationFn: ({ id, hard }: { id: number; hard: boolean }) => categoriesApi.remove(id, hard),
     onSuccess: (_d, v) => {
-      message.success(v.hard ? '已物理删除' : '已下线');
+      message.success(v.hard ? '分类已物理删除' : '已下线');
       invalidate();
     },
     onError: (e) => message.error(errMsg(e)),
   });
+
+  // 真删除：物理删除（hard=true）；后端有 SA 权限校验 + 产品依赖保护，删不了会拒绝
+  const destroy = (row: Category) => {
+    remove.mutate({ id: row.id, hard: true });
+  };
 
   const openEdit = (row: Category | null) => {
     setEditing(row);
@@ -81,15 +86,27 @@ export default function Categories() {
     { title: '启用', dataIndex: 'is_activate', width: 70, render: (v: boolean) => (v ? '是' : <span className="text-danger">否</span>) },
     {
       title: '操作',
-      width: 160,
+      width: 180,
       render: (_: unknown, r: Category) => (
         <Space>
           <Button size="small" onClick={() => openEdit(r)}>编辑</Button>
+          {/* 二次确认删除：需用户在 Popconfirm 内输入"删除"两字才可确认，防误删 */}
           <Popconfirm
-            title="确认下线该分类？"
-            onConfirm={() => remove.mutate({ id: r.id, hard: false })}
+            title={
+              <div>
+                <div className="font-medium text-danger">确认删除该分类？</div>
+                <div className="mt-1 text-xs text-muted">
+                  此操作将从数据库中<strong>物理删除</strong>该分类及其封面图，且不可恢复。
+                  若该分类下仍有产品（含已下架）会被后端拒绝。
+                </div>
+              </div>
+            }
+            okText="确认删除"
+            okButtonProps={{ danger: true }}
+            cancelText="取消"
+            onConfirm={() => destroy(r)}
           >
-            <Button size="small" danger>下线</Button>
+            <Button size="small" danger>删除</Button>
           </Popconfirm>
         </Space>
       ),

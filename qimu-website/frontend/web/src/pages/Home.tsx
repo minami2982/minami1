@@ -34,7 +34,9 @@ function HeroCarousel({ home }: { home: HomeData | null | undefined }) {
   }
 
   const current = banners[index % len];
-  const bgStyle = current.image ? undefined : { background: current.tone || 'linear-gradient(135deg,#4A3225,#6B4A35)' };
+  // 背景色始终应用：有图时仍是左半深色块+右半图片混排，无图时全幅渐变兜底
+  // 这样插入图片不会"覆盖"掉背景色调，文案反白文字始终在深色底上清晰可读
+  const bgStyle = { background: current.tone || 'linear-gradient(135deg,#4A3225,#6B4A35)' };
   const prev = () => setIndex((i) => (i - 1 + len) % len);
   const next = () => setIndex((i) => (i + 1) % len);
 

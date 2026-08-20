@@ -43,9 +43,14 @@ export default function Jobs() {
 
   const remove = useMutation({
     mutationFn: ({ id, hard }: { id: number; hard: boolean }) => jobsApi.remove(id, hard),
-    onSuccess: (_d, v) => { message.success(v.hard ? '已物理删除' : '已下线'); invalidate(); },
+    onSuccess: (_d, v) => { message.success(v.hard ? '职位已物理删除' : '已下线'); invalidate(); },
     onError: (e) => message.error(errMsg(e)),
   });
+
+  // 真删除：物理删除（hard=true）
+  const destroy = (row: Job) => {
+    remove.mutate({ id: row.id, hard: true });
+  };
 
   const openEdit = (row: Job | null) => {
     setEditing(row);
@@ -67,12 +72,23 @@ export default function Jobs() {
     { title: '状态', dataIndex: 'status', width: 90, render: (s: string) => <StatusTag status={s} /> },
     {
       title: '操作',
-      width: 150,
+      width: 170,
       render: (_: unknown, r: Job) => (
         <Space>
           <Button size="small" onClick={() => openEdit(r)}>编辑</Button>
-          <Popconfirm title="确认下线该职位？" onConfirm={() => remove.mutate({ id: r.id, hard: false })}>
-            <Button size="small" danger>下线</Button>
+          <Popconfirm
+            title={
+              <div>
+                <div className="font-medium text-danger">确认删除该职位？</div>
+                <div className="mt-1 text-xs text-muted">此操作将<strong>物理删除</strong>该职位，且不可恢复。</div>
+              </div>
+            }
+            okText="确认删除"
+            okButtonProps={{ danger: true }}
+            cancelText="取消"
+            onConfirm={() => destroy(r)}
+          >
+            <Button size="small" danger>删除</Button>
           </Popconfirm>
         </Space>
       ),
