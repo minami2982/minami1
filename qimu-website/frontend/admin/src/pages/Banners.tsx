@@ -124,18 +124,8 @@ export default function Banners() {
             <Input />
           </Form.Item>
         </Col>
-        <Col {...COL_2}>
-          <Form.Item name="title_en" label="Title（English）">
-            <Input />
-          </Form.Item>
-        </Col>
         <Col span={24}>
           <Form.Item name="sub_zh" label="副文案（中文）">
-            <Input />
-          </Form.Item>
-        </Col>
-        <Col span={24}>
-          <Form.Item name="sub_en" label="Subtitle（English）">
             <Input />
           </Form.Item>
         </Col>

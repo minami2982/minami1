@@ -177,11 +177,6 @@ export default function Products() {
           </Form.Item>
         </Col>
         <Col {...COL_2}>
-          <Form.Item name="name_en" label="English">
-            <Input />
-          </Form.Item>
-        </Col>
-        <Col {...COL_2}>
           <Form.Item name="series" label="所属系列">
             <Input placeholder="原木 / 实木 / 北欧" />
           </Form.Item>
@@ -243,11 +238,6 @@ export default function Products() {
         </Col>
         <Col span={24}>
           <Form.Item name="desc_zh" label="介绍（中文）">
-            <Input.TextArea rows={4} />
-          </Form.Item>
-        </Col>
-        <Col span={24}>
-          <Form.Item name="desc_en" label="Description（English）">
             <Input.TextArea rows={4} />
           </Form.Item>
         </Col>

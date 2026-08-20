@@ -110,17 +110,7 @@ export default function Milestones() {
           </Form.Item>
         </Col>
         <Col span={24}>
-          <Form.Item name="title_en" label="Title（English）">
-            <Input />
-          </Form.Item>
-        </Col>
-        <Col span={24}>
           <Form.Item name="desc_zh" label="描述（中文）">
-            <Input.TextArea rows={3} />
-          </Form.Item>
-        </Col>
-        <Col span={24}>
-          <Form.Item name="desc_en" label="Desc（English）">
             <Input.TextArea rows={3} />
           </Form.Item>
         </Col>

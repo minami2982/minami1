@@ -135,11 +135,6 @@ export default function Jobs() {
             <Input />
           </Form.Item>
         </Col>
-        <Col span={24}>
-          <Form.Item name="title_en" label="English">
-            <Input />
-          </Form.Item>
-        </Col>
         <Col {...COL_2}>
           <Form.Item name="dept" label="部门">
             <Input />
@@ -174,17 +169,7 @@ export default function Jobs() {
           </Form.Item>
         </Col>
         <Col span={24}>
-          <Form.Item name="duty_en" label="Responsibilities（English）">
-            <Input.TextArea rows={3} />
-          </Form.Item>
-        </Col>
-        <Col span={24}>
           <Form.Item name="req_zh" label="任职要求（中文）">
-            <Input.TextArea rows={3} />
-          </Form.Item>
-        </Col>
-        <Col span={24}>
-          <Form.Item name="req_en" label="Requirements（English）">
             <Input.TextArea rows={3} />
           </Form.Item>
         </Col>

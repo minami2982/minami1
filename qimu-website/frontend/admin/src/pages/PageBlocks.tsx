@@ -74,7 +74,7 @@ function BlockForm({
 }) {
   const [form] = Form.useForm();
   const values = initial
-    ? { title_zh: initial.title_zh, title_en: initial.title_en, content_zh: initial.content_zh, content_en: initial.content_en, image: initial.image }
+    ? { title_zh: initial.title_zh, content_zh: initial.content_zh, image: initial.image }
     : {};
 
   return (
@@ -84,14 +84,8 @@ function BlockForm({
         <Form.Item name="title_zh" label="标题（中文）">
           <Input />
         </Form.Item>
-        <Form.Item name="title_en" label="Title（English）">
-          <Input />
-        </Form.Item>
       </div>
       <Form.Item name="content_zh" label="内容（中文）">
-        <Input.TextArea rows={5} />
-      </Form.Item>
-      <Form.Item name="content_en" label="Content（English）">
         <Input.TextArea rows={5} />
       </Form.Item>
       <Form.Item name="image" label="配图">

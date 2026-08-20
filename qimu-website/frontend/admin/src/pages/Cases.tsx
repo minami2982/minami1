@@ -130,11 +130,6 @@ export default function Cases() {
           </Form.Item>
         </Col>
         <Col {...COL_2}>
-          <Form.Item name="title_en" label="English">
-            <Input />
-          </Form.Item>
-        </Col>
-        <Col {...COL_2}>
           <Form.Item name="cat" label="分类标签">
             <Input placeholder="全屋定制 / 住宅整装" />
           </Form.Item>
@@ -173,17 +168,7 @@ export default function Cases() {
           </Form.Item>
         </Col>
         <Col span={24}>
-          <Form.Item name="summary_en" label="Summary（English）">
-            <Input.TextArea rows={2} />
-          </Form.Item>
-        </Col>
-        <Col span={24}>
           <Form.Item name="body_zh" label="正文（中文）">
-            <Input.TextArea rows={4} />
-          </Form.Item>
-        </Col>
-        <Col span={24}>
-          <Form.Item name="body_en" label="Body（English）">
             <Input.TextArea rows={4} />
           </Form.Item>
         </Col>

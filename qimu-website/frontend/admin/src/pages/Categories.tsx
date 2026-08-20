@@ -143,11 +143,6 @@ export default function Categories() {
           </Form.Item>
         </Col>
         <Col {...COL_2}>
-          <Form.Item name="name_en" label="English">
-            <Input placeholder="Living Room" />
-          </Form.Item>
-        </Col>
-        <Col {...COL_2}>
           <Form.Item name="slug" label="slug（URL 标识）">
             <Input placeholder="living-room" />
           </Form.Item>

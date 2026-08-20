@@ -99,11 +99,6 @@ export default function Honors() {
           </Form.Item>
         </Col>
         <Col {...COL_2}>
-          <Form.Item name="name_en" label="Name（English）">
-            <Input />
-          </Form.Item>
-        </Col>
-        <Col {...COL_2}>
           <Form.Item name="year" label="获得年份">
             <InputNumber min={1900} max={2100} className="w-full" />
           </Form.Item>

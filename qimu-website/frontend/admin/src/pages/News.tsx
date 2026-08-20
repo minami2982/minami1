@@ -176,11 +176,6 @@ export default function NewsPage() {
             <Input />
           </Form.Item>
         </Col>
-        <Col span={24}>
-          <Form.Item name="title_en" label="English">
-            <Input />
-          </Form.Item>
-        </Col>
         <Col {...COL_2}>
           <Form.Item name="is_published" label="发布" valuePropName="checked">
             <Switch />
@@ -220,17 +215,7 @@ export default function NewsPage() {
           </Form.Item>
         </Col>
         <Col span={24}>
-          <Form.Item name="summary_en" label="Summary（English）">
-            <Input.TextArea rows={2} />
-          </Form.Item>
-        </Col>
-        <Col span={24}>
           <Form.Item name="body_zh" label="正文（中文）">
-            <Input.TextArea rows={4} />
-          </Form.Item>
-        </Col>
-        <Col span={24}>
-          <Form.Item name="body_en" label="Body（English）">
             <Input.TextArea rows={4} />
           </Form.Item>
         </Col>
