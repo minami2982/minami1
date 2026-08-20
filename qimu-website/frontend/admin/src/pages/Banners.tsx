@@ -1,10 +1,13 @@
 /**
  * 首页轮播图管理（UIUX §5.6 renderBanners L430）：图片/文案/链接/排序/启用
+ *
+ * v2：新增/编辑改为「页面内联表单」（点击后当前页面切换为表单，非弹窗）。
+ * 短字段一行 2 个，图片占整行。
  */
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Button, Card, Form, Input, InputNumber, Modal, Popconfirm, Select, Space, Switch, Table, message } from 'antd';
-import { PlusOutlined } from '@ant-design/icons';
+import { Button, Card, Col, Divider, Form, Input, InputNumber, Popconfirm, Row, Select, Space, Switch, Table, message } from 'antd';
+import { ArrowLeftOutlined, PlusOutlined, SaveOutlined } from '@ant-design/icons';
 import type { Banner } from '@shared/types';
 import { bannersApi } from '../api';
 import { errMsg } from '../api/client';
@@ -15,10 +18,13 @@ const STATUS_OPTIONS = [
   { value: 'offline', label: '下线' },
 ];
 
+const COL_2 = { xs: 24, md: 12 };
+
 export default function Banners() {
   const qc = useQueryClient();
   const [editing, setEditing] = useState<Banner | null>(null);
-  const [open, setOpen] = useState(false);
+  // 视图切换：list=列表 / form=新增或编辑表单（页面内联，替代弹窗）
+  const [view, setView] = useState<'list' | 'form'>('list');
   const [form] = Form.useForm();
 
   const { data, isLoading } = useQuery({ queryKey: ['admin-banners'], queryFn: bannersApi.list });
@@ -27,7 +33,7 @@ export default function Banners() {
   const save = useMutation({
     mutationFn: (values: Partial<Banner>) =>
       editing ? bannersApi.update(editing.id, values) : bannersApi.create(values),
-    onSuccess: () => { message.success('保存成功'); setOpen(false); invalidate(); },
+    onSuccess: () => { message.success('保存成功'); setView('list'); setEditing(null); invalidate(); },
     onError: (e) => message.error(errMsg(e)),
   });
 
@@ -42,14 +48,26 @@ export default function Banners() {
     remove.mutate({ id: row.id, hard: true });
   };
 
-  const openEdit = (row: Banner | null) => {
+  // 进入新增
+  const openCreate = () => {
+    setEditing(null);
+    form.resetFields();
+    form.setFieldsValue({ status: 'online', enabled: true, sort_order: 0 });
+    setView('form');
+  };
+
+  // 进入编辑
+  const openEdit = (row: Banner) => {
     setEditing(row);
-    if (row) form.setFieldsValue(row);
-    else {
-      form.resetFields();
-      form.setFieldsValue({ status: 'online', enabled: true, sort_order: 0 });
-    }
-    setOpen(true);
+    form.setFieldsValue(row);
+    setView('form');
+  };
+
+  // 返回列表（丢弃未保存内容）
+  const backToList = () => {
+    setView('list');
+    setEditing(null);
+    form.resetFields();
   };
 
   const columns = [
@@ -94,55 +112,103 @@ export default function Banners() {
     },
   ];
 
-  return (
-    <Card
-      title="首页轮播图"
-      extra={<Button type="primary" icon={<PlusOutlined />} onClick={() => openEdit(null)}>新增轮播</Button>}
-    >
-      <Table rowKey="id" loading={isLoading} columns={columns} dataSource={data} pagination={false} />
-
-      <Modal
-        title={editing ? '编辑轮播图' : '新增轮播图'}
-        open={open}
-        onCancel={() => setOpen(false)}
-        onOk={() => form.submit()}
-        confirmLoading={save.isPending}
-      >
-        <Form form={form} layout="vertical" onFinish={(v) => save.mutate(v)}>
+  // ============ 页面内联表单（替代弹窗） ============
+  const renderForm = () => (
+    <Form form={form} layout="vertical" onFinish={(v) => save.mutate(v)}>
+      <Divider orientation="left" orientationMargin={0} plain style={{ marginTop: 0 }}>
+        文案内容
+      </Divider>
+      <Row gutter={16}>
+        <Col {...COL_2}>
           <Form.Item name="title_zh" label="标题（中文）">
             <Input />
           </Form.Item>
+        </Col>
+        <Col {...COL_2}>
           <Form.Item name="title_en" label="Title（English）">
             <Input />
           </Form.Item>
+        </Col>
+        <Col span={24}>
           <Form.Item name="sub_zh" label="副文案（中文）">
             <Input />
           </Form.Item>
+        </Col>
+        <Col span={24}>
           <Form.Item name="sub_en" label="Subtitle（English）">
             <Input />
           </Form.Item>
+        </Col>
+        <Col span={24}>
           <Form.Item name="link" label="查看详情跳转链接">
             <Input placeholder="/products/center 或 /recruit" />
           </Form.Item>
+        </Col>
+        <Col {...COL_2}>
+          <Form.Item name="sort_order" label="排序">
+            <InputNumber min={0} className="w-full" />
+          </Form.Item>
+        </Col>
+        <Col {...COL_2}>
+          <Form.Item name="status" label="状态">
+            <Select options={STATUS_OPTIONS} />
+          </Form.Item>
+        </Col>
+        <Col {...COL_2}>
+          <Form.Item name="enabled" label="参与轮播" valuePropName="checked">
+            <Switch />
+          </Form.Item>
+        </Col>
+      </Row>
+
+      <Divider orientation="left" orientationMargin={0} plain>背景图</Divider>
+      <Row gutter={16}>
+        <Col span={24}>
           <Form.Item name="image" label="背景图（可选，无图用渐变）">
             <ImageUploadField fallback="#4A3225" onChange={(url) => form.setFieldValue('image', url)} />
           </Form.Item>
+        </Col>
+        <Col span={24}>
           <Form.Item name="tone" label="渐变/色值（无图时兜底）">
             <Input placeholder="linear-gradient(135deg,#4A3225,#6B4A35)" />
           </Form.Item>
-          <div className="grid grid-cols-3 gap-x-4">
-            <Form.Item name="sort_order" label="排序">
-              <InputNumber min={0} className="w-full" />
-            </Form.Item>
-            <Form.Item name="status" label="状态">
-              <Select options={STATUS_OPTIONS} />
-            </Form.Item>
-            <Form.Item name="enabled" label="参与轮播" valuePropName="checked">
-              <Switch />
-            </Form.Item>
-          </div>
-        </Form>
-      </Modal>
+        </Col>
+      </Row>
+
+      {/* 操作区 */}
+      <div className="mt-2 flex gap-3">
+        <Button
+          type="primary"
+          icon={<SaveOutlined />}
+          loading={save.isPending}
+          onClick={() => form.submit()}
+          style={{ height: 40, paddingInline: 28 }}
+        >
+          保存
+        </Button>
+        <Button icon={<ArrowLeftOutlined />} onClick={backToList} style={{ height: 40, paddingInline: 24 }}>
+          返回列表
+        </Button>
+      </div>
+    </Form>
+  );
+
+  return (
+    <Card
+      title={view === 'form' ? (editing ? `编辑轮播图：${editing.title_zh || `#${editing.id}`}` : '新增轮播图') : '首页轮播图'}
+      extra={
+        view === 'form' ? (
+          <Button icon={<ArrowLeftOutlined />} onClick={backToList}>返回列表</Button>
+        ) : (
+          <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>新增轮播</Button>
+        )
+      }
+    >
+      {view === 'form' ? (
+        renderForm()
+      ) : (
+        <Table rowKey="id" loading={isLoading} columns={columns} dataSource={data} pagination={false} />
+      )}
     </Card>
   );
 }

@@ -1,10 +1,13 @@
 /**
  * 新闻管理（UIUX §5.6 renderNews L377）：双分类 + 定时发布/过期下线
+ *
+ * v2：新增/编辑改为「页面内联表单」（点击后当前页面切换为表单，非弹窗）。
+ * 短字段一行 2 个，摘要/正文等长内容占整行。
  */
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Button, Card, DatePicker, Form, Input, Modal, Popconfirm, Select, Space, Switch, Table, message } from 'antd';
-import { PlusOutlined } from '@ant-design/icons';
+import { Button, Card, Col, DatePicker, Divider, Form, Input, Popconfirm, Row, Select, Space, Switch, Table, message } from 'antd';
+import { ArrowLeftOutlined, PlusOutlined, SaveOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import type { News } from '@shared/types';
 import { newsApi } from '../api';
@@ -15,6 +18,8 @@ const CAT_OPTIONS = [
   { value: 'company', label: '企业新闻' },
   { value: 'industry', label: '行业资讯' },
 ];
+
+const COL_2 = { xs: 24, md: 12 };
 
 // 新闻状态展示：由 is_published/publish_time/end_time 推导（技术文档 §8.2）
 function newsStatus(n: News): string {
@@ -30,7 +35,8 @@ export default function NewsPage() {
   const [page, setPage] = useState(1);
   const [cat, setCat] = useState<string | undefined>();
   const [editing, setEditing] = useState<News | null>(null);
-  const [open, setOpen] = useState(false);
+  // 视图切换：list=列表 / form=新增或编辑表单（页面内联，替代弹窗）
+  const [view, setView] = useState<'list' | 'form'>('list');
   const [form] = Form.useForm();
 
   const { data, isLoading } = useQuery({
@@ -42,7 +48,7 @@ export default function NewsPage() {
   const save = useMutation({
     mutationFn: (values: Partial<News>) =>
       editing ? newsApi.update(editing.id, values) : newsApi.create(values),
-    onSuccess: () => { message.success('保存成功'); setOpen(false); invalidate(); },
+    onSuccess: () => { message.success('保存成功'); setView('list'); setEditing(null); invalidate(); },
     onError: (e) => message.error(errMsg(e)),
   });
 
@@ -57,19 +63,30 @@ export default function NewsPage() {
     remove.mutate({ id: row.id, hard: true });
   };
 
-  const openEdit = (row: News | null) => {
+  // 进入新增
+  const openCreate = () => {
+    setEditing(null);
+    form.resetFields();
+    form.setFieldsValue({ category: 'company', is_published: false, is_top: false });
+    setView('form');
+  };
+
+  // 进入编辑
+  const openEdit = (row: News) => {
     setEditing(row);
-    if (row) {
-      form.setFieldsValue({
-        ...row,
-        publish_time: row.publish_time ? dayjs(row.publish_time) : undefined,
-        end_time: row.end_time ? dayjs(row.end_time) : undefined,
-      });
-    } else {
-      form.resetFields();
-      form.setFieldsValue({ category: 'company', is_published: false, is_top: false });
-    }
-    setOpen(true);
+    form.setFieldsValue({
+      ...row,
+      publish_time: row.publish_time ? dayjs(row.publish_time) : undefined,
+      end_time: row.end_time ? dayjs(row.end_time) : undefined,
+    });
+    setView('form');
+  };
+
+  // 返回列表（丢弃未保存内容）
+  const backToList = () => {
+    setView('list');
+    setEditing(null);
+    form.resetFields();
   };
 
   const onFinish = (v: Record<string, unknown>) => {
@@ -137,85 +154,137 @@ export default function NewsPage() {
     },
   ];
 
-  return (
-    <Card
-      title="新闻管理"
-      extra={
-        <Space>
-          <Select
-            placeholder="按分类筛选"
-            allowClear
-            className="w-36"
-            options={CAT_OPTIONS}
-            onChange={(v) => { setCat(v); setPage(1); }}
-          />
-          <Button type="primary" icon={<PlusOutlined />} onClick={() => openEdit(null)}>新增新闻</Button>
-        </Space>
-      }
-    >
-      <Table
-        rowKey="id"
-        loading={isLoading}
-        columns={columns}
-        dataSource={data?.items}
-        pagination={{ current: page, total: data?.total, pageSize: 20, onChange: setPage }}
-      />
-      <Modal
-        title={editing ? '编辑新闻' : '新增新闻'}
-        open={open}
-        onCancel={() => setOpen(false)}
-        onOk={() => form.submit()}
-        confirmLoading={save.isPending}
-        width={640}
-      >
-        <Form form={form} layout="vertical" onFinish={onFinish}>
-          <div className="grid grid-cols-2 gap-x-4">
-            <Form.Item name="category" label="分类" rules={[{ required: true }]}>
-              <Select options={CAT_OPTIONS} />
-            </Form.Item>
-            <Form.Item name="source" label="来源（转载标注）">
-              <Input placeholder="品牌官方 / 行业媒体" />
-            </Form.Item>
-          </div>
+  // ============ 页面内联表单（替代弹窗） ============
+  const renderForm = () => (
+    <Form form={form} layout="vertical" onFinish={onFinish}>
+      <Divider orientation="left" orientationMargin={0} plain style={{ marginTop: 0 }}>
+        基本信息
+      </Divider>
+      <Row gutter={16}>
+        <Col {...COL_2}>
+          <Form.Item name="category" label="分类" rules={[{ required: true }]}>
+            <Select options={CAT_OPTIONS} />
+          </Form.Item>
+        </Col>
+        <Col {...COL_2}>
+          <Form.Item name="source" label="来源（转载标注）">
+            <Input placeholder="品牌官方 / 行业媒体" />
+          </Form.Item>
+        </Col>
+        <Col span={24}>
           <Form.Item name="title_zh" label="标题（必填）" rules={[{ required: true, message: '请输入标题' }]}>
             <Input />
           </Form.Item>
+        </Col>
+        <Col span={24}>
           <Form.Item name="title_en" label="English">
             <Input />
           </Form.Item>
+        </Col>
+        <Col {...COL_2}>
+          <Form.Item name="is_published" label="发布" valuePropName="checked">
+            <Switch />
+          </Form.Item>
+        </Col>
+        <Col {...COL_2}>
+          <Form.Item name="is_top" label="置顶/推荐" valuePropName="checked">
+            <Switch />
+          </Form.Item>
+        </Col>
+        <Col {...COL_2}>
+          <Form.Item name="publish_time" label="发布时间（未来时间=定时发布）">
+            <DatePicker showTime className="w-full" />
+          </Form.Item>
+        </Col>
+        <Col {...COL_2}>
+          <Form.Item name="end_time" label="截止时间（到点自动隐藏）">
+            <DatePicker showTime className="w-full" />
+          </Form.Item>
+        </Col>
+      </Row>
+
+      <Divider orientation="left" orientationMargin={0} plain>封面</Divider>
+      <Row gutter={16}>
+        <Col span={24}>
           <Form.Item name="cover_url" label="封面图">
             <ImageUploadField fallback="#6B4A35" onChange={(url) => form.setFieldValue('cover_url', url)} />
           </Form.Item>
+        </Col>
+      </Row>
+
+      <Divider orientation="left" orientationMargin={0} plain>内容详情</Divider>
+      <Row gutter={16}>
+        <Col span={24}>
           <Form.Item name="summary_zh" label="摘要（中文）">
             <Input.TextArea rows={2} />
           </Form.Item>
+        </Col>
+        <Col span={24}>
           <Form.Item name="summary_en" label="Summary（English）">
             <Input.TextArea rows={2} />
           </Form.Item>
+        </Col>
+        <Col span={24}>
           <Form.Item name="body_zh" label="正文（中文）">
             <Input.TextArea rows={4} />
           </Form.Item>
+        </Col>
+        <Col span={24}>
           <Form.Item name="body_en" label="Body（English）">
             <Input.TextArea rows={4} />
           </Form.Item>
-          <div className="grid grid-cols-3 gap-x-4">
-            <Form.Item name="is_published" label="发布" valuePropName="checked">
-              <Switch />
-            </Form.Item>
-            <Form.Item name="is_top" label="置顶/推荐" valuePropName="checked">
-              <Switch />
-            </Form.Item>
-          </div>
-          <div className="grid grid-cols-2 gap-x-4">
-            <Form.Item name="publish_time" label="发布时间（未来时间=定时发布）">
-              <DatePicker showTime className="w-full" />
-            </Form.Item>
-            <Form.Item name="end_time" label="截止时间（到点自动隐藏）">
-              <DatePicker showTime className="w-full" />
-            </Form.Item>
-          </div>
-        </Form>
-      </Modal>
+        </Col>
+      </Row>
+
+      {/* 操作区 */}
+      <div className="mt-2 flex gap-3">
+        <Button
+          type="primary"
+          icon={<SaveOutlined />}
+          loading={save.isPending}
+          onClick={() => form.submit()}
+          style={{ height: 40, paddingInline: 28 }}
+        >
+          保存
+        </Button>
+        <Button icon={<ArrowLeftOutlined />} onClick={backToList} style={{ height: 40, paddingInline: 24 }}>
+          返回列表
+        </Button>
+      </div>
+    </Form>
+  );
+
+  return (
+    <Card
+      title={view === 'form' ? (editing ? `编辑新闻：${editing.title_zh}` : '新增新闻') : '新闻管理'}
+      extra={
+        view === 'form' ? (
+          <Button icon={<ArrowLeftOutlined />} onClick={backToList}>返回列表</Button>
+        ) : (
+          <Space>
+            <Select
+              placeholder="按分类筛选"
+              allowClear
+              className="w-36"
+              options={CAT_OPTIONS}
+              onChange={(v) => { setCat(v); setPage(1); }}
+            />
+            <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>新增新闻</Button>
+          </Space>
+        )
+      }
+    >
+      {view === 'form' ? (
+        renderForm()
+      ) : (
+        <Table
+          rowKey="id"
+          loading={isLoading}
+          columns={columns}
+          dataSource={data?.items}
+          pagination={{ current: page, total: data?.total, pageSize: 20, onChange: setPage }}
+        />
+      )}
     </Card>
   );
 }

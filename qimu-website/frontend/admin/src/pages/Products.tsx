@@ -1,12 +1,17 @@
 /**
  * 产品管理（UIUX §5.6 renderProducts L353）：多图 ≤9、参数、中英双语、三态状态
+ *
+ * v2：新增/编辑改为「页面内联表单」（点击后当前页面切换为表单，非弹窗）。
+ * 布局按字段长短自适应：
+ *   - 短字段（名称/系列/编号/分类/价格/状态/排序/置顶）一行 2 个
+ *   - 长字段（封面/多图/参数/介绍）占一整行
  */
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  Button, Card, Form, Input, InputNumber, Modal, Popconfirm, Select, Space, Switch, Table, message,
+  Button, Card, Col, Divider, Form, Input, InputNumber, Popconfirm, Row, Select, Space, Switch, Table, message,
 } from 'antd';
-import { PlusOutlined } from '@ant-design/icons';
+import { ArrowLeftOutlined, PlusOutlined, SaveOutlined } from '@ant-design/icons';
 import type { Category, Product } from '@shared/types';
 import { categoriesApi, productsApi } from '../api';
 import { errMsg } from '../api/client';
@@ -19,13 +24,17 @@ const STATUS_OPTIONS = [
   { value: 'draft', label: '草稿' },
 ];
 
+// 字段栅格：xs=1 列、md=2 列；长字段用 full 独占整行
+const COL_2 = { xs: 24, md: 12 };
+
 export default function Products() {
   const qc = useQueryClient();
   const [page, setPage] = useState(1);
   const [q, setQ] = useState('');
   const [categoryId, setCategoryId] = useState<number | undefined>();
   const [editing, setEditing] = useState<Product | null>(null);
-  const [open, setOpen] = useState(false);
+  // 视图切换：list=列表 / form=新增或编辑表单（页面内联，替代弹窗）
+  const [view, setView] = useState<'list' | 'form'>('list');
   const [form] = Form.useForm();
 
   const { data: categories } = useQuery({ queryKey: ['admin-categories-all'], queryFn: () => categoriesApi.list({ page_size: 100 }) });
@@ -41,7 +50,8 @@ export default function Products() {
       editing ? productsApi.update(editing.id, values) : productsApi.create(values),
     onSuccess: () => {
       message.success('保存成功');
-      setOpen(false);
+      setView('list');
+      setEditing(null);
       invalidate();
     },
     onError: (e) => message.error(errMsg(e)),
@@ -61,15 +71,26 @@ export default function Products() {
     remove.mutate({ id: row.id, hard: true });
   };
 
-  const openEdit = (row: Product | null) => {
+  // 进入新增：清空表单并切到表单视图
+  const openCreate = () => {
+    setEditing(null);
+    form.resetFields();
+    form.setFieldsValue({ status: 'draft', sort_order: 0, is_top: false, images: [] });
+    setView('form');
+  };
+
+  // 进入编辑：回填数据并切到表单视图
+  const openEdit = (row: Product) => {
     setEditing(row);
-    if (row) {
-      form.setFieldsValue({ ...row, images: row.images || [], params: row.params ? JSON.stringify(row.params) : undefined });
-    } else {
-      form.resetFields();
-      form.setFieldsValue({ status: 'draft', sort_order: 0, is_top: false, images: [] });
-    }
-    setOpen(true);
+    form.setFieldsValue({ ...row, images: row.images || [], params: row.params ? JSON.stringify(row.params) : undefined });
+    setView('form');
+  };
+
+  // 返回列表（丢弃未保存内容）
+  const backToList = () => {
+    setView('list');
+    setEditing(null);
+    form.resetFields();
   };
 
   const onFinish = (v: Record<string, unknown>) => {
@@ -142,95 +163,155 @@ export default function Products() {
     },
   ];
 
-  return (
-    <Card
-      title="产品管理"
-      extra={
-        <Space>
-          <Input.Search
-            placeholder="搜索名称/编号/系列"
-            allowClear
-            className="w-56"
-            onSearch={(v) => { setQ(v); setPage(1); }}
-          />
-          <Select
-            placeholder="按分类筛选"
-            allowClear
-            className="w-36"
-            options={(categories?.items || []).map((c: Category) => ({ value: c.id, label: c.name_zh }))}
-            onChange={(v) => { setCategoryId(v); setPage(1); }}
-          />
-          <Button type="primary" icon={<PlusOutlined />} onClick={() => openEdit(null)}>
-            新增产品
-          </Button>
-        </Space>
-      }
-    >
-      <Table
-        rowKey="id"
-        loading={isLoading}
-        columns={columns}
-        dataSource={data?.items}
-        pagination={{ current: page, total: data?.total, pageSize: 20, onChange: setPage }}
-      />
+  // ============ 页面内联表单（替代弹窗） ============
+  const renderForm = () => (
+    <Form form={form} layout="vertical" onFinish={onFinish}>
+      {/* 基本信息：短字段一行 2 个 */}
+      <Divider orientation="left" orientationMargin={0} plain style={{ marginTop: 0 }}>
+        基本信息
+      </Divider>
+      <Row gutter={16}>
+        <Col {...COL_2}>
+          <Form.Item name="name_zh" label="产品名（必填）" rules={[{ required: true, message: '请输入产品名' }]}>
+            <Input />
+          </Form.Item>
+        </Col>
+        <Col {...COL_2}>
+          <Form.Item name="name_en" label="English">
+            <Input />
+          </Form.Item>
+        </Col>
+        <Col {...COL_2}>
+          <Form.Item name="series" label="所属系列">
+            <Input placeholder="原木 / 实木 / 北欧" />
+          </Form.Item>
+        </Col>
+        <Col {...COL_2}>
+          <Form.Item name="product_no" label="产品编号（唯一）">
+            <Input placeholder="QM-2026-0001" />
+          </Form.Item>
+        </Col>
+        <Col {...COL_2}>
+          <Form.Item name="category_id" label="空间分类（必填）" rules={[{ required: true, message: '请选择分类' }]}>
+            <Select options={(categories?.items || []).map((c: Category) => ({ value: c.id, label: c.name_zh }))} />
+          </Form.Item>
+        </Col>
+        <Col {...COL_2}>
+          <Form.Item name="price" label="价格（元）">
+            <InputNumber min={0} precision={2} className="w-full" placeholder="如 8999.00" />
+          </Form.Item>
+        </Col>
+        <Col {...COL_2}>
+          <Form.Item name="status" label="状态">
+            <Select options={STATUS_OPTIONS} />
+          </Form.Item>
+        </Col>
+        <Col {...COL_2}>
+          <Form.Item name="sort_order" label="排序">
+            <InputNumber min={0} className="w-full" />
+          </Form.Item>
+        </Col>
+        <Col {...COL_2}>
+          <Form.Item name="is_top" label="置顶" valuePropName="checked">
+            <Switch />
+          </Form.Item>
+        </Col>
+      </Row>
 
-      <Modal
-        title={editing ? '编辑产品' : '新增产品'}
-        open={open}
-        onCancel={() => setOpen(false)}
-        onOk={() => form.submit()}
-        confirmLoading={save.isPending}
-        width={640}
-      >
-        <Form form={form} layout="vertical" onFinish={onFinish}>
-          <div className="grid grid-cols-2 gap-x-4">
-            <Form.Item name="name_zh" label="产品名（必填）" rules={[{ required: true, message: '请输入产品名' }]}>
-              <Input />
-            </Form.Item>
-            <Form.Item name="name_en" label="English">
-              <Input />
-            </Form.Item>
-            <Form.Item name="series" label="所属系列">
-              <Input placeholder="原木 / 实木 / 北欧" />
-            </Form.Item>
-            <Form.Item name="product_no" label="产品编号（唯一）">
-              <Input placeholder="QM-2026-0001" />
-            </Form.Item>
-            <Form.Item name="category_id" label="空间分类（必填）" rules={[{ required: true, message: '请选择分类' }]}>
-              <Select options={(categories?.items || []).map((c: Category) => ({ value: c.id, label: c.name_zh }))} />
-            </Form.Item>
-            <Form.Item name="price" label="价格（元）">
-              <InputNumber min={0} precision={2} className="w-full" placeholder="如 8999.00" />
-            </Form.Item>
-            <Form.Item name="status" label="状态">
-              <Select options={STATUS_OPTIONS} />
-            </Form.Item>
-          </div>
+      {/* 图片：内容多，占整行 */}
+      <Divider orientation="left" orientationMargin={0} plain>图片</Divider>
+      <Row gutter={16}>
+        <Col span={24}>
           <Form.Item name="cover_url" label="封面图">
             <ImageUploadField fallback="#6B4A35" onChange={(url) => form.setFieldValue('cover_url', url)} />
           </Form.Item>
+        </Col>
+        <Col span={24}>
           <Form.Item name="images" label={`其它图片（≤9 张）`}>
             <MultiImageField max={9} onChange={(urls) => form.setFieldValue('images', urls)} />
           </Form.Item>
+        </Col>
+      </Row>
+
+      {/* 内容详情：整行 */}
+      <Divider orientation="left" orientationMargin={0} plain>内容详情</Divider>
+      <Row gutter={16}>
+        <Col span={24}>
           <Form.Item name="params" label="规格参数（JSON 数组）">
             <Input.TextArea rows={3} placeholder='[{"k":"材质","v":"北美白蜡木"},{"k":"尺寸","v":"2100×900×750"}]' />
           </Form.Item>
+        </Col>
+        <Col span={24}>
           <Form.Item name="desc_zh" label="介绍（中文）">
-            <Input.TextArea rows={3} />
+            <Input.TextArea rows={4} />
           </Form.Item>
+        </Col>
+        <Col span={24}>
           <Form.Item name="desc_en" label="Description（English）">
-            <Input.TextArea rows={3} />
+            <Input.TextArea rows={4} />
           </Form.Item>
-          <div className="grid grid-cols-2 gap-x-4">
-            <Form.Item name="sort_order" label="排序">
-              <InputNumber min={0} className="w-full" />
-            </Form.Item>
-            <Form.Item name="is_top" label="置顶" valuePropName="checked">
-              <Switch />
-            </Form.Item>
-          </div>
-        </Form>
-      </Modal>
+        </Col>
+      </Row>
+
+      {/* 操作区 */}
+      <div className="mt-2 flex gap-3">
+        <Button
+          type="primary"
+          icon={<SaveOutlined />}
+          loading={save.isPending}
+          onClick={() => form.submit()}
+          style={{ height: 40, paddingInline: 28 }}
+        >
+          保存
+        </Button>
+        <Button icon={<ArrowLeftOutlined />} onClick={backToList} style={{ height: 40, paddingInline: 24 }}>
+          返回列表
+        </Button>
+      </div>
+    </Form>
+  );
+
+  return (
+    <Card
+      title={view === 'form' ? (editing ? `编辑产品：${editing.name_zh}` : '新增产品') : '产品管理'}
+      extra={
+        view === 'form' ? (
+          <Button icon={<ArrowLeftOutlined />} onClick={backToList}>
+            返回列表
+          </Button>
+        ) : (
+          <Space>
+            <Input.Search
+              placeholder="搜索名称/编号/系列"
+              allowClear
+              className="w-56"
+              onSearch={(v) => { setQ(v); setPage(1); }}
+            />
+            <Select
+              placeholder="按分类筛选"
+              allowClear
+              className="w-36"
+              options={(categories?.items || []).map((c: Category) => ({ value: c.id, label: c.name_zh }))}
+              onChange={(v) => { setCategoryId(v); setPage(1); }}
+            />
+            <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>
+              新增产品
+            </Button>
+          </Space>
+        )
+      }
+    >
+      {view === 'form' ? (
+        renderForm()
+      ) : (
+        <Table
+          rowKey="id"
+          loading={isLoading}
+          columns={columns}
+          dataSource={data?.items}
+          pagination={{ current: page, total: data?.total, pageSize: 20, onChange: setPage }}
+        />
+      )}
     </Card>
   );
 }

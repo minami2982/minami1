@@ -1,10 +1,13 @@
 /**
  * 职位管理（UIUX §5.6 renderJobs L389，SA/HR）
+ *
+ * v2：新增/编辑改为「页面内联表单」（点击后当前页面切换为表单，非弹窗）。
+ * 短字段一行 2 个，职责/要求等长内容占整行。
  */
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Button, Card, Form, Input, InputNumber, Modal, Popconfirm, Select, Space, Table, message } from 'antd';
-import { PlusOutlined } from '@ant-design/icons';
+import { Button, Card, Col, Divider, Form, Input, InputNumber, Popconfirm, Row, Select, Space, Table, message } from 'antd';
+import { ArrowLeftOutlined, PlusOutlined, SaveOutlined } from '@ant-design/icons';
 import type { Job } from '@shared/types';
 import { jobsApi } from '../api';
 import { errMsg } from '../api/client';
@@ -20,12 +23,15 @@ const STATUS_OPTIONS = [
   { value: 'offline', label: '已下线' },
 ];
 
+const COL_2 = { xs: 24, md: 12 };
+
 export default function Jobs() {
   const qc = useQueryClient();
   const [page, setPage] = useState(1);
   const [type, setType] = useState<string | undefined>();
   const [editing, setEditing] = useState<Job | null>(null);
-  const [open, setOpen] = useState(false);
+  // 视图切换：list=列表 / form=新增或编辑表单（页面内联，替代弹窗）
+  const [view, setView] = useState<'list' | 'form'>('list');
   const [form] = Form.useForm();
 
   const { data, isLoading } = useQuery({
@@ -37,7 +43,7 @@ export default function Jobs() {
   const save = useMutation({
     mutationFn: (values: Partial<Job>) =>
       editing ? jobsApi.update(editing.id, values) : jobsApi.create(values),
-    onSuccess: () => { message.success('保存成功'); setOpen(false); invalidate(); },
+    onSuccess: () => { message.success('保存成功'); setView('list'); setEditing(null); invalidate(); },
     onError: (e) => message.error(errMsg(e)),
   });
 
@@ -52,14 +58,26 @@ export default function Jobs() {
     remove.mutate({ id: row.id, hard: true });
   };
 
-  const openEdit = (row: Job | null) => {
+  // 进入新增
+  const openCreate = () => {
+    setEditing(null);
+    form.resetFields();
+    form.setFieldsValue({ type: 'social', status: 'recruiting', sort_order: 0, is_activate: true });
+    setView('form');
+  };
+
+  // 进入编辑
+  const openEdit = (row: Job) => {
     setEditing(row);
-    if (row) form.setFieldsValue(row);
-    else {
-      form.resetFields();
-      form.setFieldsValue({ type: 'social', status: 'recruiting', sort_order: 0, is_activate: true });
-    }
-    setOpen(true);
+    form.setFieldsValue(row);
+    setView('form');
+  };
+
+  // 返回列表（丢弃未保存内容）
+  const backToList = () => {
+    setView('list');
+    setEditing(null);
+    form.resetFields();
   };
 
   const columns = [
@@ -95,74 +113,126 @@ export default function Jobs() {
     },
   ];
 
-  return (
-    <Card
-      title="职位管理"
-      extra={
-        <Space>
-          <Select placeholder="按类型筛选" allowClear className="w-36" options={TYPE_OPTIONS} onChange={(v) => { setType(v); setPage(1); }} />
-          <Button type="primary" icon={<PlusOutlined />} onClick={() => openEdit(null)}>新增职位</Button>
-        </Space>
-      }
-    >
-      <Table
-        rowKey="id"
-        loading={isLoading}
-        columns={columns}
-        dataSource={data?.items}
-        pagination={{ current: page, total: data?.total, pageSize: 20, onChange: setPage }}
-      />
-      <Modal
-        title={editing ? '编辑职位' : '新增职位'}
-        open={open}
-        onCancel={() => setOpen(false)}
-        onOk={() => form.submit()}
-        confirmLoading={save.isPending}
-        width={640}
-      >
-        <Form form={form} layout="vertical" onFinish={(v) => save.mutate(v)}>
-          <div className="grid grid-cols-2 gap-x-4">
-            <Form.Item name="type" label="类型" rules={[{ required: true }]}>
-              <Select options={TYPE_OPTIONS} />
-            </Form.Item>
-            <Form.Item name="status" label="状态">
-              <Select options={STATUS_OPTIONS} />
-            </Form.Item>
-          </div>
+  // ============ 页面内联表单（替代弹窗） ============
+  const renderForm = () => (
+    <Form form={form} layout="vertical" onFinish={(v) => save.mutate(v)}>
+      <Divider orientation="left" orientationMargin={0} plain style={{ marginTop: 0 }}>
+        基本信息
+      </Divider>
+      <Row gutter={16}>
+        <Col {...COL_2}>
+          <Form.Item name="type" label="类型" rules={[{ required: true }]}>
+            <Select options={TYPE_OPTIONS} />
+          </Form.Item>
+        </Col>
+        <Col {...COL_2}>
+          <Form.Item name="status" label="状态">
+            <Select options={STATUS_OPTIONS} />
+          </Form.Item>
+        </Col>
+        <Col span={24}>
           <Form.Item name="title_zh" label="职位名（必填）" rules={[{ required: true, message: '请输入职位名' }]}>
             <Input />
           </Form.Item>
+        </Col>
+        <Col span={24}>
           <Form.Item name="title_en" label="English">
             <Input />
           </Form.Item>
-          <div className="grid grid-cols-2 gap-x-4">
-            <Form.Item name="dept" label="部门">
-              <Input />
-            </Form.Item>
-            <Form.Item name="location" label="工作地点">
-              <Input />
-            </Form.Item>
-          </div>
-          <Form.Item name="img" label="职位配图">
-            <ImageUploadField fallback="#6B4A35" onChange={(url) => form.setFieldValue('img', url)} />
+        </Col>
+        <Col {...COL_2}>
+          <Form.Item name="dept" label="部门">
+            <Input />
           </Form.Item>
-          <Form.Item name="duty_zh" label="岗位职责（中文）">
-            <Input.TextArea rows={3} />
+        </Col>
+        <Col {...COL_2}>
+          <Form.Item name="location" label="工作地点">
+            <Input />
           </Form.Item>
-          <Form.Item name="duty_en" label="Responsibilities（English）">
-            <Input.TextArea rows={3} />
-          </Form.Item>
-          <Form.Item name="req_zh" label="任职要求（中文）">
-            <Input.TextArea rows={3} />
-          </Form.Item>
-          <Form.Item name="req_en" label="Requirements（English）">
-            <Input.TextArea rows={3} />
-          </Form.Item>
+        </Col>
+        <Col {...COL_2}>
           <Form.Item name="sort_order" label="排序">
             <InputNumber min={0} className="w-full" />
           </Form.Item>
-        </Form>
-      </Modal>
+        </Col>
+      </Row>
+
+      <Divider orientation="left" orientationMargin={0} plain>职位配图</Divider>
+      <Row gutter={16}>
+        <Col span={24}>
+          <Form.Item name="img" label="职位配图">
+            <ImageUploadField fallback="#6B4A35" onChange={(url) => form.setFieldValue('img', url)} />
+          </Form.Item>
+        </Col>
+      </Row>
+
+      <Divider orientation="left" orientationMargin={0} plain>岗位详情</Divider>
+      <Row gutter={16}>
+        <Col span={24}>
+          <Form.Item name="duty_zh" label="岗位职责（中文）">
+            <Input.TextArea rows={3} />
+          </Form.Item>
+        </Col>
+        <Col span={24}>
+          <Form.Item name="duty_en" label="Responsibilities（English）">
+            <Input.TextArea rows={3} />
+          </Form.Item>
+        </Col>
+        <Col span={24}>
+          <Form.Item name="req_zh" label="任职要求（中文）">
+            <Input.TextArea rows={3} />
+          </Form.Item>
+        </Col>
+        <Col span={24}>
+          <Form.Item name="req_en" label="Requirements（English）">
+            <Input.TextArea rows={3} />
+          </Form.Item>
+        </Col>
+      </Row>
+
+      {/* 操作区 */}
+      <div className="mt-2 flex gap-3">
+        <Button
+          type="primary"
+          icon={<SaveOutlined />}
+          loading={save.isPending}
+          onClick={() => form.submit()}
+          style={{ height: 40, paddingInline: 28 }}
+        >
+          保存
+        </Button>
+        <Button icon={<ArrowLeftOutlined />} onClick={backToList} style={{ height: 40, paddingInline: 24 }}>
+          返回列表
+        </Button>
+      </div>
+    </Form>
+  );
+
+  return (
+    <Card
+      title={view === 'form' ? (editing ? `编辑职位：${editing.title_zh}` : '新增职位') : '职位管理'}
+      extra={
+        view === 'form' ? (
+          <Button icon={<ArrowLeftOutlined />} onClick={backToList}>返回列表</Button>
+        ) : (
+          <Space>
+            <Select placeholder="按类型筛选" allowClear className="w-36" options={TYPE_OPTIONS} onChange={(v) => { setType(v); setPage(1); }} />
+            <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>新增职位</Button>
+          </Space>
+        )
+      }
+    >
+      {view === 'form' ? (
+        renderForm()
+      ) : (
+        <Table
+          rowKey="id"
+          loading={isLoading}
+          columns={columns}
+          dataSource={data?.items}
+          pagination={{ current: page, total: data?.total, pageSize: 20, onChange: setPage }}
+        />
+      )}
     </Card>
   );
 }

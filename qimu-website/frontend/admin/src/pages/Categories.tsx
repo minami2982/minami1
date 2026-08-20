@@ -1,10 +1,13 @@
 /**
  * 空间分类管理（UIUX §5.6 renderSeries L337）
+ *
+ * v2：新增/编辑改为「页面内联表单」（点击后当前页面切换为表单，非弹窗）。
+ * 短字段一行 2 个，图片/长内容占整行。
  */
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Button, Card, Form, Input, InputNumber, Modal, Popconfirm, Select, Space, Switch, Table, message } from 'antd';
-import { PlusOutlined } from '@ant-design/icons';
+import { Button, Card, Col, Divider, Form, Input, InputNumber, Popconfirm, Row, Select, Space, Switch, Table, message } from 'antd';
+import { ArrowLeftOutlined, PlusOutlined, SaveOutlined } from '@ant-design/icons';
 import type { Category } from '@shared/types';
 import { categoriesApi } from '../api';
 import { errMsg } from '../api/client';
@@ -16,11 +19,14 @@ const STATUS_OPTIONS = [
   { value: 'offline', label: '下线' },
 ];
 
+const COL_2 = { xs: 24, md: 12 };
+
 export default function Categories() {
   const qc = useQueryClient();
   const [page, setPage] = useState(1);
   const [editing, setEditing] = useState<Category | null>(null);
-  const [open, setOpen] = useState(false);
+  // 视图切换：list=列表 / form=新增或编辑表单（页面内联，替代弹窗）
+  const [view, setView] = useState<'list' | 'form'>('list');
   const [form] = Form.useForm();
 
   const { data, isLoading } = useQuery({
@@ -35,7 +41,8 @@ export default function Categories() {
       editing ? categoriesApi.update(editing.id, values) : categoriesApi.create(values),
     onSuccess: () => {
       message.success('保存成功');
-      setOpen(false);
+      setView('list');
+      setEditing(null);
       invalidate();
     },
     onError: (e) => message.error(errMsg(e)),
@@ -55,15 +62,26 @@ export default function Categories() {
     remove.mutate({ id: row.id, hard: true });
   };
 
-  const openEdit = (row: Category | null) => {
+  // 进入新增
+  const openCreate = () => {
+    setEditing(null);
+    form.resetFields();
+    form.setFieldsValue({ cover: '#A9744F', status: 'online', sort_order: 0, is_activate: true });
+    setView('form');
+  };
+
+  // 进入编辑
+  const openEdit = (row: Category) => {
     setEditing(row);
-    if (row) {
-      form.setFieldsValue({ ...row, img: row.img });
-    } else {
-      form.resetFields();
-      form.setFieldsValue({ cover: '#A9744F', status: 'online', sort_order: 0, is_activate: true });
-    }
-    setOpen(true);
+    form.setFieldsValue({ ...row, img: row.img });
+    setView('form');
+  };
+
+  // 返回列表（丢弃未保存内容）
+  const backToList = () => {
+    setView('list');
+    setEditing(null);
+    form.resetFields();
   };
 
   const columns = [
@@ -90,7 +108,6 @@ export default function Categories() {
       render: (_: unknown, r: Category) => (
         <Space>
           <Button size="small" onClick={() => openEdit(r)}>编辑</Button>
-          {/* 二次确认删除：需用户在 Popconfirm 内输入"删除"两字才可确认，防误删 */}
           <Popconfirm
             title={
               <div>
@@ -113,65 +130,107 @@ export default function Categories() {
     },
   ];
 
-  return (
-    <Card
-      title="空间分类管理"
-      extra={
-        <Button type="primary" icon={<PlusOutlined />} onClick={() => openEdit(null)}>
-          新增分类
-        </Button>
-      }
-    >
-      <Table
-        rowKey="id"
-        loading={isLoading}
-        columns={columns}
-        dataSource={data?.items}
-        pagination={{
-          current: page,
-          total: data?.total,
-          pageSize: 20,
-          onChange: setPage,
-        }}
-      />
-
-      <Modal
-        title={editing ? '编辑分类' : '新增分类'}
-        open={open}
-        onCancel={() => setOpen(false)}
-        onOk={() => form.submit()}
-        confirmLoading={save.isPending}
-      >
-        <Form form={form} layout="vertical" onFinish={(v) => save.mutate(v)}>
+  // ============ 页面内联表单（替代弹窗） ============
+  const renderForm = () => (
+    <Form form={form} layout="vertical" onFinish={(v) => save.mutate(v)}>
+      <Divider orientation="left" orientationMargin={0} plain style={{ marginTop: 0 }}>
+        基本信息
+      </Divider>
+      <Row gutter={16}>
+        <Col {...COL_2}>
           <Form.Item name="name_zh" label="中文名（必填）" rules={[{ required: true, message: '请输入中文名' }]}>
             <Input />
           </Form.Item>
+        </Col>
+        <Col {...COL_2}>
           <Form.Item name="name_en" label="English">
             <Input placeholder="Living Room" />
           </Form.Item>
+        </Col>
+        <Col {...COL_2}>
           <Form.Item name="slug" label="slug（URL 标识）">
             <Input placeholder="living-room" />
           </Form.Item>
+        </Col>
+        <Col {...COL_2}>
           <Form.Item name="cover" label="封面色值（兜底）">
             <Input placeholder="#A9744F" />
           </Form.Item>
+        </Col>
+        <Col {...COL_2}>
+          <Form.Item name="sort_order" label="排序（小在前）">
+            <InputNumber min={0} className="w-full" />
+          </Form.Item>
+        </Col>
+        <Col {...COL_2}>
+          <Form.Item name="status" label="状态">
+            <Select options={STATUS_OPTIONS} />
+          </Form.Item>
+        </Col>
+        <Col {...COL_2}>
+          <Form.Item name="is_activate" label="启用" valuePropName="checked">
+            <Switch />
+          </Form.Item>
+        </Col>
+      </Row>
+
+      <Divider orientation="left" orientationMargin={0} plain>封面</Divider>
+      <Row gutter={16}>
+        <Col span={24}>
           <Form.Item name="img" label="自定义封面图">
             <ImageUploadField
               fallback={form.getFieldValue('cover')}
               onChange={(url) => form.setFieldValue('img', url)}
             />
           </Form.Item>
-          <Form.Item name="sort_order" label="排序（小在前）">
-            <InputNumber min={0} className="w-full" />
-          </Form.Item>
-          <Form.Item name="status" label="状态">
-            <Select options={STATUS_OPTIONS} />
-          </Form.Item>
-          <Form.Item name="is_activate" label="启用" valuePropName="checked">
-            <Switch />
-          </Form.Item>
-        </Form>
-      </Modal>
+        </Col>
+      </Row>
+
+      {/* 操作区 */}
+      <div className="mt-2 flex gap-3">
+        <Button
+          type="primary"
+          icon={<SaveOutlined />}
+          loading={save.isPending}
+          onClick={() => form.submit()}
+          style={{ height: 40, paddingInline: 28 }}
+        >
+          保存
+        </Button>
+        <Button icon={<ArrowLeftOutlined />} onClick={backToList} style={{ height: 40, paddingInline: 24 }}>
+          返回列表
+        </Button>
+      </div>
+    </Form>
+  );
+
+  return (
+    <Card
+      title={view === 'form' ? (editing ? `编辑分类：${editing.name_zh}` : '新增分类') : '空间分类管理'}
+      extra={
+        view === 'form' ? (
+          <Button icon={<ArrowLeftOutlined />} onClick={backToList}>返回列表</Button>
+        ) : (
+          <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>新增分类</Button>
+        )
+      }
+    >
+      {view === 'form' ? (
+        renderForm()
+      ) : (
+        <Table
+          rowKey="id"
+          loading={isLoading}
+          columns={columns}
+          dataSource={data?.items}
+          pagination={{
+            current: page,
+            total: data?.total,
+            pageSize: 20,
+            onChange: setPage,
+          }}
+        />
+      )}
     </Card>
   );
 }

@@ -1,10 +1,13 @@
 /**
  * 案例管理（UIUX §5.6 renderCases L366）
+ *
+ * v2：新增/编辑改为「页面内联表单」（点击后当前页面切换为表单，非弹窗）。
+ * 短字段一行 2 个，摘要/正文等长内容占整行。
  */
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Button, Card, Form, Input, InputNumber, Modal, Popconfirm, Select, Space, Table, message } from 'antd';
-import { PlusOutlined } from '@ant-design/icons';
+import { Button, Card, Col, Divider, Form, Input, InputNumber, Popconfirm, Row, Select, Space, Table, message } from 'antd';
+import { ArrowLeftOutlined, PlusOutlined, SaveOutlined } from '@ant-design/icons';
 import type { CaseItem } from '@shared/types';
 import { casesApi } from '../api';
 import { errMsg } from '../api/client';
@@ -16,11 +19,14 @@ const STATUS_OPTIONS = [
   { value: 'offline', label: '下线' },
 ];
 
+const COL_2 = { xs: 24, md: 12 };
+
 export default function Cases() {
   const qc = useQueryClient();
   const [page, setPage] = useState(1);
   const [editing, setEditing] = useState<CaseItem | null>(null);
-  const [open, setOpen] = useState(false);
+  // 视图切换：list=列表 / form=新增或编辑表单（页面内联，替代弹窗）
+  const [view, setView] = useState<'list' | 'form'>('list');
   const [form] = Form.useForm();
 
   const { data, isLoading } = useQuery({
@@ -32,7 +38,7 @@ export default function Cases() {
   const save = useMutation({
     mutationFn: (values: Partial<CaseItem>) =>
       editing ? casesApi.update(editing.id, values) : casesApi.create(values),
-    onSuccess: () => { message.success('保存成功'); setOpen(false); invalidate(); },
+    onSuccess: () => { message.success('保存成功'); setView('list'); setEditing(null); invalidate(); },
     onError: (e) => message.error(errMsg(e)),
   });
 
@@ -47,14 +53,26 @@ export default function Cases() {
     remove.mutate({ id: row.id, hard: true });
   };
 
-  const openEdit = (row: CaseItem | null) => {
+  // 进入新增
+  const openCreate = () => {
+    setEditing(null);
+    form.resetFields();
+    form.setFieldsValue({ cover: '#6B4A35', status: 'online', sort_order: 0, is_activate: true });
+    setView('form');
+  };
+
+  // 进入编辑
+  const openEdit = (row: CaseItem) => {
     setEditing(row);
-    if (row) form.setFieldsValue(row);
-    else {
-      form.resetFields();
-      form.setFieldsValue({ cover: '#6B4A35', status: 'online', sort_order: 0, is_activate: true });
-    }
-    setOpen(true);
+    form.setFieldsValue(row);
+    setView('form');
+  };
+
+  // 返回列表（丢弃未保存内容）
+  const backToList = () => {
+    setView('list');
+    setEditing(null);
+    form.resetFields();
   };
 
   const columns = [
@@ -99,64 +117,118 @@ export default function Cases() {
     },
   ];
 
-  return (
-    <Card
-      title="案例管理"
-      extra={<Button type="primary" icon={<PlusOutlined />} onClick={() => openEdit(null)}>新增案例</Button>}
-    >
-      <Table
-        rowKey="id"
-        loading={isLoading}
-        columns={columns}
-        dataSource={data?.items}
-        pagination={{ current: page, total: data?.total, pageSize: 20, onChange: setPage }}
-      />
-      <Modal
-        title={editing ? '编辑案例' : '新增案例'}
-        open={open}
-        onCancel={() => setOpen(false)}
-        onOk={() => form.submit()}
-        confirmLoading={save.isPending}
-        width={620}
-      >
-        <Form form={form} layout="vertical" onFinish={(v) => save.mutate(v)}>
-          <div className="grid grid-cols-2 gap-x-4">
-            <Form.Item name="title_zh" label="标题（必填）" rules={[{ required: true, message: '请输入标题' }]}>
-              <Input />
-            </Form.Item>
-            <Form.Item name="title_en" label="English">
-              <Input />
-            </Form.Item>
-            <Form.Item name="cat" label="分类标签">
-              <Input placeholder="全屋定制 / 住宅整装" />
-            </Form.Item>
-            <Form.Item name="status" label="状态">
-              <Select options={STATUS_OPTIONS} />
-            </Form.Item>
-          </div>
-          <Form.Item name="cover" label="封面色值（兜底）">
-            <Input placeholder="#6B4A35" />
+  // ============ 页面内联表单（替代弹窗） ============
+  const renderForm = () => (
+    <Form form={form} layout="vertical" onFinish={(v) => save.mutate(v)}>
+      <Divider orientation="left" orientationMargin={0} plain style={{ marginTop: 0 }}>
+        基本信息
+      </Divider>
+      <Row gutter={16}>
+        <Col {...COL_2}>
+          <Form.Item name="title_zh" label="标题（必填）" rules={[{ required: true, message: '请输入标题' }]}>
+            <Input />
           </Form.Item>
-          <Form.Item name="img" label="自定义封面图">
-            <ImageUploadField fallback={form.getFieldValue('cover')} onChange={(url) => form.setFieldValue('img', url)} />
+        </Col>
+        <Col {...COL_2}>
+          <Form.Item name="title_en" label="English">
+            <Input />
           </Form.Item>
-          <Form.Item name="summary_zh" label="摘要（中文）">
-            <Input.TextArea rows={2} />
+        </Col>
+        <Col {...COL_2}>
+          <Form.Item name="cat" label="分类标签">
+            <Input placeholder="全屋定制 / 住宅整装" />
           </Form.Item>
-          <Form.Item name="summary_en" label="Summary（English）">
-            <Input.TextArea rows={2} />
+        </Col>
+        <Col {...COL_2}>
+          <Form.Item name="status" label="状态">
+            <Select options={STATUS_OPTIONS} />
           </Form.Item>
-          <Form.Item name="body_zh" label="正文（中文）">
-            <Input.TextArea rows={4} />
-          </Form.Item>
-          <Form.Item name="body_en" label="Body（English）">
-            <Input.TextArea rows={4} />
-          </Form.Item>
+        </Col>
+        <Col {...COL_2}>
           <Form.Item name="sort_order" label="排序">
             <InputNumber min={0} className="w-full" />
           </Form.Item>
-        </Form>
-      </Modal>
+        </Col>
+      </Row>
+
+      <Divider orientation="left" orientationMargin={0} plain>封面</Divider>
+      <Row gutter={16}>
+        <Col span={24}>
+          <Form.Item name="cover" label="封面色值（兜底）">
+            <Input placeholder="#6B4A35" />
+          </Form.Item>
+        </Col>
+        <Col span={24}>
+          <Form.Item name="img" label="自定义封面图">
+            <ImageUploadField fallback={form.getFieldValue('cover')} onChange={(url) => form.setFieldValue('img', url)} />
+          </Form.Item>
+        </Col>
+      </Row>
+
+      <Divider orientation="left" orientationMargin={0} plain>内容详情</Divider>
+      <Row gutter={16}>
+        <Col span={24}>
+          <Form.Item name="summary_zh" label="摘要（中文）">
+            <Input.TextArea rows={2} />
+          </Form.Item>
+        </Col>
+        <Col span={24}>
+          <Form.Item name="summary_en" label="Summary（English）">
+            <Input.TextArea rows={2} />
+          </Form.Item>
+        </Col>
+        <Col span={24}>
+          <Form.Item name="body_zh" label="正文（中文）">
+            <Input.TextArea rows={4} />
+          </Form.Item>
+        </Col>
+        <Col span={24}>
+          <Form.Item name="body_en" label="Body（English）">
+            <Input.TextArea rows={4} />
+          </Form.Item>
+        </Col>
+      </Row>
+
+      {/* 操作区 */}
+      <div className="mt-2 flex gap-3">
+        <Button
+          type="primary"
+          icon={<SaveOutlined />}
+          loading={save.isPending}
+          onClick={() => form.submit()}
+          style={{ height: 40, paddingInline: 28 }}
+        >
+          保存
+        </Button>
+        <Button icon={<ArrowLeftOutlined />} onClick={backToList} style={{ height: 40, paddingInline: 24 }}>
+          返回列表
+        </Button>
+      </div>
+    </Form>
+  );
+
+  return (
+    <Card
+      title={view === 'form' ? (editing ? `编辑案例：${editing.title_zh}` : '新增案例') : '案例管理'}
+      extra={
+        view === 'form' ? (
+          <Button icon={<ArrowLeftOutlined />} onClick={backToList}>返回列表</Button>
+        ) : (
+          <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>新增案例</Button>
+        )
+      }
+    >
+      {view === 'form' ? (
+        renderForm()
+      ) : (
+        <Table
+          rowKey="id"
+          loading={isLoading}
+          columns={columns}
+          dataSource={data?.items}
+          pagination={{ current: page, total: data?.total, pageSize: 20, onChange: setPage }}
+        />
+      )}
     </Card>
   );
 }
