@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>栖木家居 · 后台管理系统（原型）</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = { theme: { extend: { colors: {
+    primary:'#1677ff', pro:'#001529', pro2:'#002140', probg:'#f0f2f5',
+    ok:'#52c41a', warn:'#faad14', danger:'#ff4d4f', info:'#1677ff',
+    line:'#f0f0f0', ink:'rgba(0,0,0,0.88)', muted:'rgba(0,0,0,0.45)'
+  }}}}
+</script>
+<style>
+  html,body{height:100%;} body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;color:rgba(0,0,0,0.88);}
+  .pro-shadow{box-shadow:0 1px 2px rgba(0,0,0,.03),0 1px 6px -1px rgba(0,0,0,.02);}
+  .sider-item{transition:background .15s,color .15s;}
+  .sider-item:hover{background:rgba(255,255,255,.08);}
+  .sider-item.active{background:#1677ff !important;color:#fff !important;}
+  .ant-table th{background:#fafafa;font-weight:600;color:rgba(0,0,0,.88);}
+  .ant-input,.ant-select,.ant-textarea{border:1px solid #d9d9d9;border-radius:6px;outline:none;transition:border .15s,box-shadow .15s;}
+  .ant-input:focus,.ant-textarea:focus{border-color:#1677ff;box-shadow:0 0 0 2px rgba(22,119,255,.1);}
+  ::-webkit-scrollbar{width:8px;height:8px;} ::-webkit-scrollbar-thumb{background:rgba(0,0,0,.18);border-radius:4px;}
+  .fade{animation:fade .18s ease;} @keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+  .tag{display:inline-flex;align-items:center;padding:1px 8px;border-radius:4px;font-size:12px;line-height:20px;border:1px solid transparent;}
+  .toast{position:fixed;top:24px;left:50%;transform:translateX(-50%);background:#fff;border-radius:8px;padding:10px 16px;box-shadow:0 6px 16px rgba(0,0,0,.12);z-index:99;animation:fade .2s ease;}
+</style>
+</head>
+<body class="bg-probg">
+<div id="app"></div>
+<script>
+/* ============ 国际化字典（后台 UI 文案） ============ */
+const ui = {
+  zh: {
+    appName:'栖木家居 · 后台管理系统',
+    login:'登录', username:'用户名', password:'密码', logout:'退出登录', role:'角色',
+    dashboard:'仪表盘', productMgt:'产品管理', series:'系列 / 分类', products:'产品管理',
+    cases:'案例管理', news:'新闻管理', recruitMgt:'招聘管理', jobs:'职位管理', applicants:'应聘管理',
+    bookings:'预约管理', pageMgt:'页面内容管理', banners:'首页 Banner', about:'关于栖木',
+    history:'发展历程', brand:'品牌介绍', contact:'联系我们', footer:'页脚信息',
+    sysMgt:'系统管理', admins:'管理员账号', roles:'角色与权限',
+    add:'新增', edit:'编辑', del:'删除', save:'保存', cancel:'取消', search:'搜索', filter:'筛选', companyNews:'企业新闻', industryNews:'行业资讯', bTitle:'标题',
+    status:'状态', op:'操作', online:'已上线', offline:'已下线',
+    welcome:'欢迎使用栖木家居内容管理系统', breadcrumbHome:'首页',
+    roleLabel:{super_admin:'超级管理员', editor:'内容运营', hr:'HR 运营'},
+    demoHint:'演示账号：admin / admin123（超管）· editor / editor123（运营）· hr / hr123（HR）',
+    zhCol:'中文', enCol:'English',
+    seriesName:'系列名称', sort:'排序', cover:'封面', catName:'分类名称',
+    pName:'产品名称', pSeries:'所属系列', pParams:'参数(每行 名称:值)', pDesc:'详细描述',
+    multiImg:'多图（jpg/png/webp，单图≤2MB，最多 9 张）',
+    cTitle:'案例标题', cSummary:'案例摘要', cBody:'案例正文', cCat:'分类',
+    nCat:'分类', nTitle:'新闻标题', nSummary:'新闻摘要', nBody:'新闻正文', nPublish:'发布时间',
+    draft:'草稿', published:'已发布', unpublished:'已下线', scheduled:'定时发布',
+    jType:'类型', jTitle:'职位标题', jDept:'部门', jLoc:'工作地点', jDuty:'职责描述', jReq:'任职要求',
+    jSocial:'社会招聘', jCampus:'校园招聘', jStatus:'招聘中', jOff:'已下线',
+    apName:'姓名', apJob:'应聘职位', apPhone:'电话', apEmail:'邮箱', apResume:'简历', apMsg:'留言', apSource:'来源', apTime:'提交时间',
+    bkName:'姓名', bkType:'预约类型', bkExpect:'期望时间', bkMsg:'留言', bkSource:'来源', bkTime:'提交时间',
+    bkTypeOpts:['到店体验','方案咨询','合作洽谈'],
+    statusWait:'待处理', statusContacted:'已联系', statusHired:'已入职', statusReject:'不合适',
+    bkWait:'待跟进', bkDone:'已跟进', bkConvert:'已转化', bkInvalid:'无效',
+    bImg:'轮播图', bLink:'跳转链接', bEnabled:'启用', color:'色值', delImg:'移除图片', customImg:'自定义图片', seriesInUse:'该系列下仍有产品，请先移除或转移产品后再删除',
+    aboutBody:'企业概况', honorWall:'荣誉资质', honorName:'荣誉名称', honorYear:'年份', culture:'企业文化',
+    companyName:'公司名称', address:'地址', phone:'电话', email:'邮箱', hours:'营业时间', mapUrl:'地图地址(URL)',
+    copyright:'版权信息', icp:'备案号',
+    mTotal:'产品总数', cTotal:'案例总数', nTotal:'新闻总数', jTotal:'职位总数', bkTotal:'预约量', apTotal:'简历量', upd7:'近7天更新',
+    quickAdd:'快捷新增',
+    permMatrix:'角色权限矩阵', module:'模块', superAdmin:'超级管理员', editor:'内容运营', hr:'HR 运营',
+    home:'首页内容', statBlock:'品牌实力', advBlock:'四大优势', statNum:'数据', statLabel:'标签', advTitle:'优势标题', advDesc:'优势描述',
+    accUser:'账号', accName:'姓名', accRole:'角色', accStatus:'状态', enabled:'启用', disabled:'停用',
+    register:'注册账号', forgotPwd:'忘记密码', backLogin:'返回登录', confirmPwd:'确认密码', newPwd:'新密码', resetNow:'重置密码', nextStep:'下一步',
+    regRole:'注册角色', registered:'注册', pwdMin:'至少 6 位', pwdShort:'密码至少 6 位', pwdMismatch:'两次输入的密码不一致',
+    emailInvalid:'邮箱格式不正确', emailUsed:'该邮箱已被注册', userUsed:'该用户名已存在', userFormat:'3-20 位字母/数字/下划线', nameRequired:'请输入姓名',
+    emailNotFound:'该邮箱未注册', regSuccess:'注册成功，请使用新账号登录', pwdReset:'密码已重置，请重新登录', forgotHint:'输入注册邮箱验证，验证后设置新密码（演示环境，免邮件）',
+    confirmDel:'确认删除该条记录？', saved:'已保存', locked:'连续失败 5 次，账号已锁定 15 分钟', loginFail:'用户名或密码错误',
+    empty:'暂无内容', addGuide:'点击右上角“新增”创建第一条记录',
+    pageTitle:{dashboard:'仪表盘', series:'系列 / 分类管理', products:'产品管理', cases:'案例管理', news:'新闻管理',
+      jobs:'职位管理', applicants:'应聘管理', bookings:'预约管理', banners:'首页轮播图', about:'关于栖木',
+      home:'首页内容', history:'发展历程', brand:'品牌介绍', contact:'联系我们', footer:'页脚信息', admins:'管理员账号', roles:'角色与权限'}
+  },
+  en: {
+    appName:'Qimu Home · Admin Console',
+    login:'Sign in', username:'Username', password:'Password', logout:'Sign out', role:'Role',
+    dashboard:'Dashboard', productMgt:'Products', series:'Series', products:'Products',
+    cases:'Cases', news:'News', recruitMgt:'Recruitment', jobs:'Jobs', applicants:'Applicants',
+    bookings:'Bookings', pageMgt:'Page Content', banners:'Home Banner', about:'About',
+    history:'History', brand:'Brand', contact:'Contact', footer:'Footer',
+    sysMgt:'System', admins:'Admin Accounts', roles:'Roles & Permissions',
+    add:'Add', edit:'Edit', del:'Delete', save:'Save', cancel:'Cancel', search:'Search', filter:'Filter', companyNews:'Company News', industryNews:'Industry', bTitle:'Title',
+    status:'Status', op:'Actions', online:'Online', offline:'Offline',
+    welcome:'Welcome to Qimu Home CMS', breadcrumbHome:'Home',
+    roleLabel:{super_admin:'Super Admin', editor:'Editor', hr:'HR'},
+    demoHint:'Demo: admin/admin123 (super) · editor/editor123 (editor) · hr/hr123 (hr)',
+    zhCol:'Chinese', enCol:'English',
+    seriesName:'Series name', sort:'Sort', cover:'Cover', catName:'Category name',
+    pName:'Product name', pSeries:'Series', pParams:'Params (name:value per line)', pDesc:'Description',
+    multiImg:'Images (jpg/png/webp, ≤2MB each, max 9)',
+    cTitle:'Case title', cSummary:'Summary', cBody:'Body', cCat:'Category',
+    nCat:'Category', nTitle:'News title', nSummary:'Summary', nBody:'Body', nPublish:'Publish time',
+    draft:'Draft', published:'Published', unpublished:'Offline', scheduled:'Scheduled',
+    jType:'Type', jTitle:'Job title', jDept:'Department', jLoc:'Location', jDuty:'Responsibilities', jReq:'Requirements',
+    jSocial:'Social', jCampus:'Campus', jStatus:'Hiring', jOff:'Closed',
+    apName:'Name', apJob:'Job', apPhone:'Phone', apEmail:'Email', apResume:'Resume', apMsg:'Message', apSource:'Source', apTime:'Submitted',
+    bkName:'Name', bkType:'Type', bkExpect:'Expected', bkMsg:'Message', bkSource:'Source', bkTime:'Submitted',
+    bkTypeOpts:['Showroom','Consulting','Partnership'],
+    statusWait:'Pending', statusContacted:'Contacted', statusHired:'Hired', statusReject:'Rejected',
+    bkWait:'To follow', bkDone:'Followed', bkConvert:'Converted', bkInvalid:'Invalid',
+    bImg:'Image', bLink:'Link', bEnabled:'Enabled', color:'Color', delImg:'Remove image', customImg:'Custom image', seriesInUse:'This series still has products. Remove or reassign them first.',
+    aboutBody:'Overview', honorWall:'Honors', honorName:'Honor name', honorYear:'Year', culture:'Culture',
+    companyName:'Company', address:'Address', phone:'Phone', email:'Email', hours:'Hours', mapUrl:'Map URL',
+    copyright:'Copyright', icp:'ICP',
+    mTotal:'Products', cTotal:'Cases', nTotal:'News', jTotal:'Jobs', bkTotal:'Bookings', apTotal:'Applicants', upd7:'Updates/7d',
+    quickAdd:'Quick add',
+    permMatrix:'Role permission matrix', module:'Module', superAdmin:'Super Admin', editor:'Editor', hr:'HR',
+    home:'Home Content', statBlock:'Stats', advBlock:'Advantages', statNum:'Value', statLabel:'Label', advTitle:'Title', advDesc:'Description',
+    accUser:'Username', accName:'Name', accRole:'Role', accStatus:'Status', enabled:'Enabled', disabled:'Disabled',
+    register:'Register', forgotPwd:'Forgot password', backLogin:'Back to login', confirmPwd:'Confirm password', newPwd:'New password', resetNow:'Reset password', nextStep:'Next',
+    regRole:'Register as', registered:'Registered', pwdMin:'At least 6 chars', pwdShort:'Password must be at least 6 chars', pwdMismatch:'Passwords do not match',
+    emailInvalid:'Invalid email', emailUsed:'Email already registered', userUsed:'Username already exists', userFormat:'3-20 letters/numbers/underscore', nameRequired:'Name is required',
+    emailNotFound:'Email not registered', regSuccess:'Registered. Please sign in.', pwdReset:'Password reset. Please sign in.', forgotHint:'Enter your registered email to set a new password (demo, no email sent).',
+    confirmDel:'Delete this record?', saved:'Saved', locked:'Locked for 15 min after 5 fails', loginFail:'Wrong username or password',
+    empty:'No content', addGuide:'Click "Add" to create the first record',
+    pageTitle:{dashboard:'Dashboard', series:'Series', products:'Products', cases:'Cases', news:'News',
+      jobs:'Jobs', applicants:'Applicants', bookings:'Bookings', banners:'Home Banner', about:'About',
+      home:'Home Content', history:'History', brand:'Brand', contact:'Contact', footer:'Footer', admins:'Admin Accounts', roles:'Roles & Permissions'}
+  }
+};
+let state = { logged:false, role:'super_admin', user:'', page:'dashboard', lang:'zh', modal:null, filter:'', attempts:0, authView:'login', fpStep:1, fpEmail:'' };
+const U = k => (ui[state.lang][k] !== undefined ? ui[state.lang][k] : ui.zh[k]);
+
+/* ============ 演示数据 ============ */
+const demoAccounts = [
+  {id:1, username:'admin', password:'admin123', email:'admin@qimu.example', name:'系统管理员', role:'super_admin', status:'enabled'},
+  {id:2, username:'editor', password:'editor123', email:'editor@qimu.example', name:'内容运营', role:'editor', status:'enabled'},
+  {id:3, username:'hr', password:'hr123', email:'hr@qimu.example', name:'HR 运营', role:'hr', status:'enabled'},
+];
+let admins = demoAccounts.map(a=>({...a}));
+/* ============ 账号体系：注册账号 + 密码覆盖（localStorage 持久化） ============ */
+const ACCOUNTS_KEY = 'qimu_accounts_v1';
+const PWOVR_KEY = 'qimu_pw_ovr_v1';
+function loadRegAccounts(){ try{ const raw=localStorage.getItem(ACCOUNTS_KEY); const a=raw?JSON.parse(raw):[]; return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+function saveRegAccounts(a){ try{ localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(a)); }catch(e){} }
+function loadPwOvr(){ try{ const raw=localStorage.getItem(PWOVR_KEY); const m=raw?JSON.parse(raw):{}; return m&&typeof m==='object'?m:{}; }catch(e){ return {}; } }
+function savePwOvr(m){ try{ localStorage.setItem(PWOVR_KEY, JSON.stringify(m)); }catch(e){} }
+function nextAccId(){ let mx=0; demoAccounts.concat(loadRegAccounts()).forEach(function(a){ const n=parseInt(a.id,10); if(!isNaN(n)&&n>mx) mx=n; }); return mx+1; }
+function allAccounts(){
+  const reg=loadRegAccounts();
+  return demoAccounts.map(function(d){ return Object.assign({}, d, { registered:false }); })
+    .concat(reg.map(function(r){ return Object.assign({}, r, { registered:true }); }));
+}
+function findAccount(key){
+  const k=String(key||'').trim().toLowerCase();
+  const list=allAccounts();
+  return list.find(function(a){ return String(a.username||'').toLowerCase()===k || String(a.email||'').toLowerCase()===k; }) || null;
+}
+function checkPassword(acc, pw){
+  const ovr=loadPwOvr(); const u=acc.username;
+  if(ovr[u]!==undefined) return ovr[u]===pw;
+  return acc.password===pw;
+}
+function setPassword(acc, pw){
+  if(acc.registered){
+    const reg=loadRegAccounts();
+    const r=reg.find(function(x){ return String(x.id)===String(acc.id); });
+    if(r){ r.password=pw; saveRegAccounts(reg); return true; }
+    return false;
+  }
+  const ovr=loadPwOvr(); ovr[acc.username]=pw; savePwOvr(ovr); return true;
+}
+let categories = [
+  {id:'xiyu', name_zh:'原木「栖语」', name_en:'Oak Whisper', sort:1, cover:'#C9A57B', status:'online'},
+  {id:'yuemu', name_zh:'轻奢「悦木」', name_en:'Lume Wood', sort:2, cover:'#B9A18C', status:'online'},
+  {id:'chanqi', name_zh:'新中式「禅栖」', name_en:'Zen Nest', sort:3, cover:'#9CA98C', status:'online'},
+  {id:'yunmian', name_zh:'软体「云眠」', name_en:'Cloud Rest', sort:4, cover:'#D9CFC2', status:'offline'},
+];
+let products = [
+  {id:1, name_zh:'栖语 餐桌', name_en:'Whisper Table', series:'xiyu', params:'材质:黑胡桃实木\n尺寸:160×90×75cm', desc_zh:'北美黑胡桃实木，温润触感与利落线条并存。', desc_en:'Solid black walnut, warm touch.', images:['#C9A57B','#A9744F'], status:'online'},
+  {id:2, name_zh:'悦木 沙发', name_en:'Lume Sofa', series:'yuemu', params:'材质:头层牛皮', desc_zh:'轻奢皮质与金属脚，提升空间高级感。', desc_en:'Leather with metal feet.', images:['#B9A18C'], status:'online'},
+  {id:3, name_zh:'禅栖 茶台', name_en:'Zen Tea Table', series:'chanqi', params:'材质:老榆木', desc_zh:'新中式禅意，原木纹理与留白美学。', desc_en:'Zen-inspired tea table.', images:['#9CA98C','#5E6B4F'], status:'offline'},
+];
+let cases = [
+  {id:1, title_zh:'城市湖畔样板间', title_en:'Lakeside Showflat', summary_zh:'全屋定制，原木与留白交织。', summary_en:'Whole-home custom fit-out.', body_zh:'项目背景…解决方案…成效…', body_en:'Background…Solution…Result…', cat:'住宅', cover:'#C9A57B', sort:1, status:'online'},
+  {id:2, title_zh:'总部办公空间', title_en:'HQ Office', summary_zh:'办公区以简界系列统一调性。', summary_en:'Office unified by Plain Desk.', body_zh:'项目背景…', body_en:'Background…', cat:'办公', cover:'#B7ADA0', sort:2, status:'online'},
+];
+let news = [
+  {id:1, category:'company', title_zh:'栖木亮相家居设计展', title_en:'Qimu at Design Fair', summary_zh:'携全新栖语系列参展。', summary_en:'Debut of Oak Whisper.', cover:'#C9A57B', body_zh:'正文…', body_en:'Body…', publish_at:'2026-08-10 10:00', status:'published'},
+  {id:2, category:'industry', title_zh:'2026 原木家具趋势', title_en:'2026 Wood Trend', summary_zh:'行业资讯摘要。', summary_en:'Industry brief.', cover:'#B9A18C', body_zh:'正文…', body_en:'Body…', publish_at:'2026-08-12 09:00', status:'draft'},
+];
+let jobs = [
+  {id:1, type:'social', title_zh:'高级家具设计师', title_en:'Senior Furniture Designer', dept_zh:'设计部', dept_en:'Design', loc_zh:'上海', loc_en:'Shanghai', duty_zh:'负责系列原创设计。', duty_en:'Lead original design.', req_zh:'5 年以上经验。', req_en:'5+ yrs.', status:'hiring'},
+  {id:2, type:'campus', title_zh:'管培生（产品方向）', title_en:'Trainee (Product)', dept_zh:'产品部', dept_en:'Product', loc_zh:'杭州', loc_en:'Hangzhou', duty_zh:'轮岗学习产品研发。', duty_en:'Rotate in R&D.', req_zh:'2026 届本科及以上。', req_en:'2026 grads.', status:'hiring'},
+];
+let applicants = [
+  {id:1, job_id:1, name:'张伟', phone:'13800000000', email:'zhang@example.com', resume:'resume_zhang.pdf', message:'期待加入。', source:'官网', created_at:'2026-08-14 11:20', status:'wait'},
+  {id:2, job_id:2, name:'李娜', phone:'13900000000', email:'li@example.com', resume:'resume_li.pdf', message:'', source:'转介绍', created_at:'2026-08-15 14:05', status:'contacted'},
+];
+let bookings = [
+  {id:1, name:'王芳', phone:'13700000000', email:'wang@example.com', btype:'到店体验', expect_at:'2026-08-20', message:'想看栖语系列。', source:'官网', created_at:'2026-08-13 16:40', status:'wait'},
+  {id:2, name:'陈强', phone:'13600000000', email:'chen@example.com', btype:'方案咨询', expect_at:'2026-08-22', message:'', source:'搜索引擎', created_at:'2026-08-16 09:12', status:'done'},
+];
+let banners = [
+  {id:1, image:'#4A3225', title_zh:'让每一寸木，都成为栖息的理由', title_en:'Let every piece of wood become a reason to rest', link:'/products', sort:1, enabled:true},
+  {id:2, image:'#6B4A35', title_zh:'新案例展示 · 真实项目见实力', title_en:'Case Studies · real projects', link:'/products/cases', sort:2, enabled:true},
+  {id:3, image:'#3A2C22', title_zh:'加入 栖木 · 与好设计同行', title_en:'Join Qimu · build with good design', link:'/recruit', sort:3, enabled:false},
+];
+let milestones = [
+  {id:1, year:'1953', title_zh:'品牌创立', title_en:'Founded', desc_zh:'于木作坊起步。', desc_en:'Started as a workshop.'},
+  {id:2, year:'1998', title_zh:'建立自有工厂', title_en:'Own factory', desc_zh:'引进智能产线。', desc_en:'Smart lines.'},
+  {id:3, year:'2015', title_zh:'原创设计中心', title_en:'Design center', desc_zh:'组建设计团队。', desc_en:'Design team.'},
+  {id:4, year:'2026', title_zh:'官网升级', title_en:'Website v2', desc_zh:'前后台一体化。', desc_en:'Unified platform.'},
+];
+let honors = [
+  {id:1, name_zh:'红点设计奖', name_en:'Red Dot', year:'2021', image:'#C9A57B'},
+  {id:2, name_zh:'绿色工厂认证', name_en:'Green Factory', year:'2023', image:'#9CA98C'},
+];
+let pageBlocks = {
+  about:{body_zh:'栖木家居集研发、制造、销售于一体，以原创设计与人体工学打造可传承的家居空间。', body_en:'Qimu integrates R&D, manufacturing and retail.'},
+  brand:{culture_zh:'以木为栖，为家而生。', culture_en:'Let wood host, let home live.'},
+  contact:{company_name:'栖木家居', address:'示例市家居大道 1 号', phone:'400-000-0000', email:'hello@qimu.example', hours:'09:00 - 18:00', map_url:''},
+  footer:{copyright:'© 2026 栖木家居 保留所有权利', icp:'示例 ICP 备 0000000 号'},
+  home:{
+    stats:[
+      {n:'1953', l_zh:'建厂年份', l_en:'Founded'},
+      {n:'30万㎡', l_zh:'智造园区', l_en:'Campus'},
+      {n:'100+', l_zh:'荣誉资质', l_en:'Awards'},
+      {n:'7条', l_zh:'智能产线', l_en:'Smart lines'}
+    ],
+    adv:[
+      {t_zh:'原创设计', t_en:'Original Design', d_zh:'栖木设计团队深耕真实生活场景，让每一件家具在美学与功能之间找到自然平衡。', d_en:'Our studio designs every piece around real living scenarios, balancing beauty with everyday function.'},
+      {t_zh:'人体工学', t_en:'Ergonomic Comfort', d_zh:'基于亚洲人体型数据优化坐高、倚角与支撑，让每一次落座都舒适贴合。', d_en:'Refined seat height, back angle and support based on Asian body data for a naturally comfortable sit.'},
+      {t_zh:'绿色智造', t_en:'Sustainable Craft', d_zh:'甄选 FSC 认证木材与环保涂装，配合智能产线，把自然与安心一起带回家。', d_en:'FSC-certified wood and eco-friendly finishes, shaped by smart production for a safer home.'},
+      {t_zh:'无忧服务', t_en:'Worry-free Service', d_zh:'从空间规划、配送到入户安装，全国服务网络全程陪伴，让好家具真正省心到家。', d_en:'From space planning to delivery and installation, our nationwide team keeps the journey effortless.'}
+    ]
+  },
+};
+
+/* ============ 权限矩阵 ============ */
+const perm = {
+  dashboard:['super_admin','editor','hr'], series:['super_admin','editor'], products:['super_admin','editor'],
+  cases:['super_admin','editor'], news:['super_admin','editor'], jobs:['super_admin','hr'],
+  applicants:['super_admin','hr'], bookings:['super_admin','hr'], banners:['super_admin','editor'],
+  'page-about':['super_admin','editor'], 'page-history':['super_admin','editor'], 'page-brand':['super_admin','editor'], 'page-home':['super_admin','editor'],
+  'page-contact':['super_admin','editor'], 'page-footer':['super_admin','editor'], admins:['super_admin'], roles:['super_admin'],
+};
+const menuGroups = [
+  { items:[{key:'dashboard', label:'dashboard'}] },
+  { title:'productMgt', items:[{key:'series', label:'series'},{key:'products', label:'products'}] },
+  { items:[{key:'cases', label:'cases'}] },
+  { items:[{key:'news', label:'news'}] },
+  { title:'recruitMgt', items:[{key:'jobs', label:'jobs'},{key:'applicants', label:'applicants'}] },
+  { items:[{key:'bookings', label:'bookings'}] },
+  { title:'pageMgt', items:[{key:'banners', label:'banners'},{key:'page-home', label:'home'},{key:'page-about', label:'about'},{key:'page-history', label:'history'},{key:'page-brand', label:'brand'},{key:'page-contact', label:'contact'},{key:'page-footer', label:'footer'}] },
+  { title:'sysMgt', items:[{key:'admins', label:'admins'},{key:'roles', label:'roles'}] },
+];
+
+/* ============ 图标 ============ */
+function svg(p){ return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="w-[18px] h-[18px]">${p}</svg>`; }
+const ICON = {
+  dashboard: svg('<rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/>'),
+  series: svg('<path d="M3 7l9-4 9 4-9 4z"/><path d="M3 12l9 4 9-4"/><path d="M3 17l9 4 9-4"/>'),
+  cases: svg('<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18"/>'),
+  news: svg('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/>'),
+  jobs: svg('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2"/>'),
+  applicants: svg('<path d="M14 3v5h5"/><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V8z"/>'),
+  bookings: svg('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>'),
+  banners: svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 15l5-4 4 3 4-4 5 4"/>'),
+  about: svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'),
+  history: svg('<path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/>'),
+  brand: svg('<path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 16l-4.9 2.6.9-5.5-4-3.9 5.5-.8z"/>'),
+  contact: svg('<path d="M4 5h16v14H4z"/><path d="M4 7l8 6 8-6"/>'),
+  footer: svg('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/>'),
+  home: svg('<rect x="3" y="3" width="18" height="9" rx="1.5"/><rect x="3" y="15" width="7" height="6"/><rect x="13" y="15" width="8" height="6"/>'),
+  admins: svg('<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><path d="M16 11a3 3 0 100-6"/><path d="M21 20c0-3-2-5-6-5"/>'),
+  roles: svg('<path d="M12 3l8 4v5c0 5-4 8-8 9-4-1-8-4-8-9V7z"/>'),
+};
+
+/* ============ 工具 ============ */
+function tag(text, color){ const c={green:'#f6ffed #52c41a', gold:'#fffbe6 #d48806', red:'#fff1f0 #ff4d4f', blue:'#e6f4ff #1677ff', gray:'#fafafa #8c8c8c', cyan:'#e6fffb #13c2c2'}[color]||'#fafafa #8c8c8c'; const [bg,bd]=c.split(' '); return `<span class="tag" style="background:${bg};color:${bd};border-color:${bd}33">${text}</span>`; }
+function statusTag(s){ const m={online:['已上线','green'],offline:['已下线','gray'],published:['已发布','green'],draft:['草稿','gold'],unpublished:['已下线','gray'],hiring:['招聘中','green'],closed:['已下线','gray'],wait:['待处理','gold'],contacted:['已联系','blue'],hired:['已入职','cyan'],reject:['不合适','red'],done:['已跟进','blue'],convert:['已转化','cyan'],invalid:['无效','red']}; const [t,c]=(m[s]||[s,'gray']); return tag(t, c); }
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function catName(id){ const c=categories.find(x=>x.id===id); return c?(state.lang==='zh'?c.name_zh:c.name_en):'-'; }
+function jobName(id){ const j=jobs.find(x=>x.id===id); return j?(state.lang==='zh'?j.title_zh:j.title_en):'-'; }
+function toast(msg){ const d=document.createElement('div'); d.className='toast'; d.textContent=msg; document.body.appendChild(d); setTimeout(()=>d.remove(),1800); }
+/* ============ 前后台内容同步（CMS → 官网） ============ */
+const CMS_KEY = 'qimu_cms_v1';
+function cmsGrad(c){ return 'linear-gradient(135deg,'+(c||'#6B4A35')+',#4A3225)'; }
+function cmsLink(l){ if(!l) return 'home'; let s=String(l).replace(/^\//,''); if(s==='products/cases') return 'cases'; if(s==='') return 'home'; return s.split('/')[0]; }
+function cmsBannerImg(b){ return b.img || ({'/products':'banner-brand.png','/products/cases':'banner-cases.png','/recruit':'banner-recruit.png'}[b.link]||''); }
+function cmsFirstImg(arr){ if(!Array.isArray(arr)) return ''; for(const x of arr){ if(String(x).startsWith('data:')||String(x).startsWith('http')) return x; } return ''; }
+function cmsParseParams(str){ if(typeof str!=='string'||!str.trim()) return []; return str.split('\n').map(function(line){ const i=line.indexOf(':'); if(i<0) return null; const k=line.slice(0,i).trim(), v=line.slice(i+1).trim(); return {k:{zh:k,en:k}, v:{zh:v,en:v}}; }).filter(Boolean); }
+function publishCMS(){
+  try {
+    const payload = {
+      v:1,
+      banners: banners.filter(function(b){return b.enabled;}).map(function(b){ return { title:{zh:b.title_zh,en:b.title_en}, sub:{zh:'',en:''}, tone:cmsGrad(b.image), img:cmsBannerImg(b), link:cmsLink(b.link) }; }),
+      series: categories.map(function(c){ return { id:c.id, zh:c.name_zh, en:c.name_en, img:c.img||'' }; }),
+      products: products.map(function(p){ return { id:p.id, s:p.series, name:{zh:p.name_zh,en:p.name_en}, tone:cmsGrad(cmsFirstImg(p.images)||null), desc:{zh:p.desc_zh,en:p.desc_en}, params:cmsParseParams(p.params), img:cmsFirstImg(p.images) }; }),
+      cases: cases.map(function(c){ return { id:c.id, cat:{zh:c.cat,en:c.cat}, title:{zh:c.title_zh,en:c.title_en}, tone:cmsGrad(c.cover), summary:{zh:c.summary_zh,en:c.summary_en}, body:{zh:c.body_zh,en:c.body_en}, img:c.img||'' }; }),
+      news: news.map(function(n){ return { id:n.id, cat:n.category, date:(n.publish_at||'').slice(0,10), title:{zh:n.title_zh,en:n.title_en}, summary:{zh:n.summary_zh,en:n.summary_en}, body:{zh:n.body_zh,en:n.body_en}, tone:cmsGrad(n.cover), img:n.img||'' }; }),
+      jobs: jobs.map(function(j){ return { id:j.id, type:j.type, title:{zh:j.title_zh,en:j.title_en}, dept:{zh:j.dept_zh,en:j.dept_en}, loc:{zh:j.loc_zh,en:j.loc_en}, duty:{zh:j.duty_zh,en:j.duty_en}, req:{zh:j.req_zh,en:j.req_en}, img:j.img||'' }; }),
+      milestones: milestones.map(function(m){ return { year:m.year, t:{zh:m.title_zh,en:m.title_en}, d:{zh:m.desc_zh,en:m.desc_en}, img:m.img||'' }; }),
+      honors: honors.map(function(h){ return { zh:h.name_zh, en:h.name_en, year:h.year, img:h.img||'' }; }),
+      page: { about:{ zh:pageBlocks.about.body_zh, en:pageBlocks.about.body_en }, brand:{ zh:pageBlocks.brand.culture_zh, en:pageBlocks.brand.culture_en }, contact:pageBlocks.contact, footer:pageBlocks.footer,
+      home:{ stats:pageBlocks.home.stats.map(function(s){ return { n:s.n, l:{zh:s.l_zh,en:s.l_en} }; }), adv:pageBlocks.home.adv.map(function(a){ return { t:{zh:a.t_zh,en:a.t_en}, d:{zh:a.d_zh,en:a.d_en} }; }) } }
+    };
+    localStorage.setItem(CMS_KEY, JSON.stringify(payload));
+    localStorage.setItem(CMS_KEY+'_ts', String(Date.now()));
+  } catch(e){ }
+}
+
+/* ============ 登录页（登录 / 注册 / 忘记密码 三视图） ============ */
+function renderLogin(){
+  const card = body => `<div class="min-h-screen flex items-center justify-center bg-pro" style="background:linear-gradient(135deg,#001529,#002140)">
+    <div class="w-[380px] bg-white rounded-xl p-8 pro-shadow fade">${body}</div></div>`;
+  const head = `<div class="text-center mb-6">
+      <div class="inline-flex w-12 h-12 rounded-lg items-center justify-center text-white text-xl font-serif" style="background:#1677ff">栖</div>
+      <h1 class="text-lg font-semibold mt-3">${U('appName')}</h1>
+      <p class="text-xs text-muted mt-1">${U('welcome')}</p></div>`;
+  const errBox = `<div id="loginErr" class="text-danger text-xs h-4 mb-2"></div>`;
+  const link = (action,label) => `<a data-action="${action}" class="text-xs cursor-pointer" style="color:#1677ff">${label}</a>`;
+  if(state.authView==='register'){
+    return card(head + `
+      <label class="block text-sm mb-1">${U('email')} *</label>
+      <input id="regEmail" type="email" class="ant-input w-full px-3 py-2 mb-3" placeholder="you@example.com" />
+      <label class="block text-sm mb-1">${U('accUser')} *</label>
+      <input id="regUser" class="ant-input w-full px-3 py-2 mb-3" placeholder="${U('userFormat')}" />
+      <label class="block text-sm mb-1">${U('accName')} *</label>
+      <input id="regName" class="ant-input w-full px-3 py-2 mb-3" placeholder="姓名" />
+      <label class="block text-sm mb-1">${U('password')} *</label>
+      <input id="regPass" type="password" class="ant-input w-full px-3 py-2 mb-3" placeholder="${U('pwdMin')}" />
+      <label class="block text-sm mb-1">${U('confirmPwd')} *</label>
+      <input id="regPass2" type="password" class="ant-input w-full px-3 py-2 mb-3" placeholder="${U('confirmPwd')}" />
+      <label class="block text-sm mb-1">${U('regRole')}</label>
+      <select id="regRole" class="ant-input w-full px-3 py-2 mb-3">
+        <option value="editor">${U('roleLabel').editor}</option>
+        <option value="hr">${U('roleLabel').hr}</option></select>
+      ${errBox}
+      <button data-action="do-register" class="w-full py-2 rounded-md text-white font-medium" style="background:#1677ff">${U('register')}</button>
+      <div class="text-center mt-3">${link('auth:login', U('backLogin'))}</div>`);
+  }
+  if(state.authView==='forgot'){
+    const step2 = state.fpStep>=2;
+    return card(head + `
+      <p class="text-xs text-muted mb-4">${U('forgotHint')}</p>
+      <label class="block text-sm mb-1">${U('email')}</label>
+      <input id="fpEmail" type="email" class="ant-input w-full px-3 py-2 mb-3" value="${esc(state.fpEmail)}" ${step2?'disabled':''} />
+      ${step2?`<label class="block text-sm mb-1">${U('newPwd')}</label>
+      <input id="fpPass" type="password" class="ant-input w-full px-3 py-2 mb-3" placeholder="${U('pwdMin')}" />
+      <label class="block text-sm mb-1">${U('confirmPwd')}</label>
+      <input id="fpPass2" type="password" class="ant-input w-full px-3 py-2 mb-3" />` : ''}
+      ${errBox}
+      ${step2
+        ? `<button data-action="do-reset" class="w-full py-2 rounded-md text-white font-medium" style="background:#1677ff">${U('resetNow')}</button>`
+        : `<button data-action="forgot-check" class="w-full py-2 rounded-md text-white font-medium" style="background:#1677ff">${U('nextStep')}</button>`}
+      <div class="text-center mt-3">${link('auth:login', U('backLogin'))}</div>`);
+  }
+  return card(head + `
+    <label class="block text-sm mb-1">${U('username')}</label>
+    <input id="loginUser" class="ant-input w-full px-3 py-2 mb-4" placeholder="admin / editor / hr" value="admin" />
+    <label class="block text-sm mb-1">${U('password')}</label>
+    <input id="loginPass" type="password" class="ant-input w-full px-3 py-2 mb-1" placeholder="••••••" value="admin123" />
+    ${errBox}
+    <button data-action="do-login" class="w-full py-2 rounded-md text-white font-medium" style="background:#1677ff">${U('login')}</button>
+    <div class="flex justify-between mt-3">
+      ${link('auth:register', U('register'))}
+      ${link('auth:forgot', U('forgotPwd'))}</div>
+    <div class="text-[11px] text-muted mt-4 leading-relaxed">${U('demoHint')}</div>`);
+}
+
+/* ============ 后台外壳 ============ */
+function renderShell(){
+  const menu = menuGroups.map(g=>{
+    const items = g.items.filter(it=>perm[it.key] && perm[it.key].includes(state.role)).map(it=>`
+      <a data-action="nav" data-page="${it.key}" class="sider-item flex items-center gap-3 px-4 py-2.5 rounded-md cursor-pointer ${state.page===it.key?'active text-white':'text-white/70'}">
+        ${ICON[it.key]||''}<span>${U(it.label)}</span></a>`).join('');
+    if(!items) return '';
+    const title = g.title ? `<div class="text-white/35 text-[11px] uppercase tracking-wider px-4 mt-4 mb-1">${U(g.title)}</div>` : (g.items.length?'<div class="h-3"></div>':'');
+    return title + items;
+  }).join('');
+  return `<div class="flex min-h-screen">
+    <aside class="w-56 shrink-0 bg-pro text-white flex flex-col" style="background:#001529">
+      <div class="h-14 flex items-center gap-2 px-5 border-b border-white/10">
+        <div class="w-7 h-7 rounded bg-primary flex items-center justify-center text-white font-serif">栖</div>
+        <span class="font-semibold">栖木家居</span>
+      </div>
+      <nav class="flex-1 overflow-y-auto px-3 py-3 text-sm">${menu}</nav>
+      <div class="px-5 py-3 text-[11px] text-white/40 border-t border-white/10">v1.2 · 内容后台原型</div>
+    </aside>
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="h-14 bg-white border-b flex items-center justify-between px-5 pro-shadow z-10">
+        <div class="text-sm text-muted">${U('breadcrumbHome')} / <span class="text-ink">${U('pageTitle')[state.page]||''}</span></div>
+        <div class="flex items-center gap-3">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center text-sm">${esc(state.user.charAt(0))}</div>
+            <div class="text-sm"><div class="font-medium leading-tight">${esc(state.user)}</div><div class="text-[11px] text-muted">${U('roleLabel')[state.role]}</div></div>
+            <button data-action="logout" class="text-xs text-muted hover:text-primary ml-1">${U('logout')}</button>
+          </div>
+        </div>
+      </header>
+      <main class="flex-1 p-5 overflow-y-auto">${renderContent()}</main>
+    </div>
+    ${state.modal?renderModal():''}
+  </div>`;
+}
+function renderContent(){
+  const map = { dashboard:renderDashboard, series:renderSeries, products:renderProducts, cases:renderCases, news:renderNews,
+    jobs:renderJobs, applicants:renderApplicants, bookings:renderBookings, banners:renderBanners,
+    'page-home':renderPageHome, 'page-about':renderPageAbout, 'page-history':renderPageHistory, 'page-brand':renderPageBrand,
+    'page-contact':renderPageContact, 'page-footer':renderPageFooter, admins:renderAdmins, roles:renderRoles };
+  return (map[state.page]||renderDashboard)();
+}
+
+/* ============ 通用：卡片 + 表格容器 ============ */
+function card(title, body, extra){
+  return `<div class="bg-white rounded-lg pro-shadow">
+    <div class="flex items-center justify-between px-5 py-3.5 border-b border-line">
+      <h2 class="font-semibold">${title}</h2>${extra||''}</div>
+    <div class="p-5">${body}</div></div>`;
+}
+function pageHead(extra){
+  return `<div class="flex items-center justify-between mb-4">
+    <h1 class="text-lg font-semibold">${U('pageTitle')[state.page]||''}</h1>
+    <div class="flex gap-2">${extra||''}</div></div>`;
+}
+function btn(label, action, kind){ const c=kind==='primary'?'#1677ff text-white':(kind==='danger'?'#fff1f0 #ff4d4f':'#fff #595959 border border-[#d9d9d9]'); const [bg,fg]=c.split(' '); return `<button data-action="${action}" class="rounded-md px-3 py-1.5 text-sm hover:opacity-90" style="background:${bg};color:${fg}">${label}</button>`; }
+
+/* ============ 仪表盘 ============ */
+function renderDashboard(){
+  const cards = [
+    [U('mTotal'), products.length, '#1677ff'], [U('cTotal'), cases.length, '#52c41a'],
+    [U('nTotal'), news.length, '#faad14'], [U('jTotal'), jobs.length, '#13c2c2'],
+    [U('bkTotal'), bookings.length, '#722ed1'], [U('apTotal'), applicants.length, '#eb2f96'],
+  ];
+  const grid = cards.map(([t,n,c])=>`<div class="bg-white rounded-lg pro-shadow p-5 border-l-4" style="border-color:${c}">
+    <div class="text-muted text-sm">${t}</div><div class="text-3xl font-semibold mt-1" style="color:${c}">${n}</div></div>`).join('');
+  const quick = [
+    ['series','+ '+U('series')],['products','+ '+U('products')],['cases','+ '+U('cases')],['news','+ '+U('news')],['jobs','+ '+U('jobs')]
+  ].map(([p,l])=>`<button data-action="nav" data-page="${p}" class="text-sm text-primary border border-primary/30 rounded px-3 py-1.5 hover:bg-primary/5">${l}</button>`).join(' ');
+  const trend = [40,65,50,80,60,90,72].map((h,i)=>`<div class="flex-1 rounded-t" style="height:${h}px;background:#1677ff${i===6?'':'33'}"></div>`).join('');
+  return pageHead() + `
+    <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">${grid}</div>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mt-4">
+      ${card(U('quickAdd'), `<div class="flex flex-wrap gap-2">${quick}</div>`)}
+      ${card(U('mTotal')+' / '+U('cTotal')+' / '+U('nTotal'), `<div class="flex items-end gap-1 h-24">${trend}</div><div class="text-xs text-muted mt-2">${U('upd7')}：12</div>`)}
+      ${card(U('bkTotal')+' / '+U('apTotal'), `<div class="text-sm text-muted">在线预约与简历投递概览，详见对应模块。</div><div class="mt-3 flex gap-2"><button data-action="nav" data-page="bookings" class="text-sm text-primary border border-primary/30 rounded px-3 py-1.5 hover:bg-primary/5">${U('bookings')}</button></div>`)}
+    </div>`;
+}
+
+/* ============ 表格助手 ============ */
+function table(headers, rows){
+  return `<div class="overflow-x-auto"><table class="w-full text-sm border-collapse">
+    <thead><tr class="ant-table">${headers.map(h=>`<th class="text-left px-4 py-2.5 border-b border-line">${h}</th>`).join('')}</tr></thead>
+    <tbody>${rows}</tbody></table></div>`;
+}
+function emptyRow(colspan){ return `<tr><td colspan="${colspan}" class="text-center text-muted py-10">${U('empty')} · ${U('addGuide')}</td></tr>`; }
+
+/* ============ 系列 / 分类 ============ */
+function renderSeries(){
+  const rows = categories.length ? categories.map(c=>`<tr class="border-b border-line hover:bg-[#fafafa]">
+    <td class="px-4 py-3">${c.img?`<img src="${esc(c.img)}" class="w-8 h-8 rounded object-cover">`:`<span class="inline-block w-8 h-8 rounded" style="background:${esc(c.cover)}"></span>`}</td>
+    <td class="px-4 py-3">${esc(state.lang==='zh'?c.name_zh:c.name_en)}</td>
+    <td class="px-4 py-3 text-muted">${esc(state.lang==='en'?c.name_zh:c.name_en)}</td>
+    <td class="px-4 py-3">${c.sort}</td>
+    <td class="px-4 py-3">${statusTag(c.status)}</td>
+    <td class="px-4 py-3 whitespace-nowrap">
+      ${btn(U('edit'),`edit:series:${c.id}`,'default')}
+      ${btn(U('del'),`del:series:${c.id}`,'danger')}
+    </td></tr>`).join('') : emptyRow(6);
+  return pageHead(btn(U('add'),'add:series','primary')) + card('', table(
+    [U('cover'), U('seriesName'), U('enCol'), U('sort'), U('status'), U('op')], rows));
+}
+
+/* ============ 产品 ============ */
+function renderProducts(){
+  const rows = products.length ? products.map(p=>`<tr class="border-b border-line hover:bg-[#fafafa]">
+    <td class="px-4 py-3">${thumbOrColor(p.images[0], '#ccc', 'inline-block w-10 h-10')}</td>
+    <td class="px-4 py-3 font-medium">${esc(state.lang==='zh'?p.name_zh:p.name_en)}</td>
+    <td class="px-4 py-3 text-muted">${esc(catName(p.series))}</td>
+    <td class="px-4 py-3 text-muted">${p.images.length} 图</td>
+    <td class="px-4 py-3">${statusTag(p.status)}</td>
+    <td class="px-4 py-3 whitespace-nowrap">${btn(U('edit'),`edit:products:${p.id}`,'default')} ${btn(U('del'),`del:products:${p.id}`,'danger')}</td></tr>`).join('') : emptyRow(6);
+  return pageHead(btn(U('add'),'add:products','primary')) + card('', table(
+    ['', U('pName'), U('pSeries'), U('multiImg'), U('status'), U('op')], rows));
+}
+
+/* ============ 案例 ============ */
+function renderCases(){
+  const rows = cases.length ? cases.map(c=>`<tr class="border-b border-line hover:bg-[#fafafa]">
+    <td class="px-4 py-3">${thumbOrColor(c.img, c.cover, 'inline-block w-10 h-10')}</td>
+    <td class="px-4 py-3 font-medium">${esc(state.lang==='zh'?c.title_zh:c.title_en)}</td>
+    <td class="px-4 py-3 text-muted">${esc(c.cat)}</td>
+    <td class="px-4 py-3">${statusTag(c.status)}</td>
+    <td class="px-4 py-3 whitespace-nowrap">${btn(U('edit'),`edit:cases:${c.id}`,'default')} ${btn(U('del'),`del:cases:${c.id}`,'danger')}</td></tr>`).join('') : emptyRow(5);
+  return pageHead(btn(U('add'),'add:cases','primary')) + card('', table([ '', U('cTitle'), U('cCat'), U('status'), U('op')], rows));
+}
+
+/* ============ 新闻 ============ */
+function renderNews(){
+  const rows = news.length ? news.map(n=>`<tr class="border-b border-line hover:bg-[#fafafa]">
+    <td class="px-4 py-3">${thumbOrColor(n.img, n.cover, 'inline-block w-10 h-10')}</td>
+    <td class="px-4 py-3 font-medium">${esc(state.lang==='zh'?n.title_zh:n.title_en)}</td>
+    <td class="px-4 py-3">${tag(n.category==='company'?U('companyNews'):U('industryNews'), n.category==='company'?'blue':'cyan')}</td>
+    <td class="px-4 py-3 text-muted">${esc(n.publish_at)}</td>
+    <td class="px-4 py-3">${statusTag(n.status)}</td>
+    <td class="px-4 py-3 whitespace-nowrap">${btn(U('edit'),`edit:news:${n.id}`,'default')} ${btn(U('del'),`del:news:${n.id}`,'danger')}</td></tr>`).join('') : emptyRow(6);
+  return pageHead(btn(U('add'),'add:news','primary')) + card('', table([ '', U('nTitle'), U('nCat'), U('nPublish'), U('status'), U('op')], rows));
+}
+
+/* ============ 职位 ============ */
+function renderJobs(){
+  const rows = jobs.length ? jobs.map(j=>`<tr class="border-b border-line hover:bg-[#fafafa]">
+    <td class="px-4 py-3">${thumbOrColor(j.img, '#ccc', 'inline-block w-10 h-10')}</td>
+    <td class="px-4 py-3 font-medium">${esc(state.lang==='zh'?j.title_zh:j.title_en)}</td>
+    <td class="px-4 py-3">${tag(j.type==='social'?U('jSocial'):U('jCampus'), j.type==='social'?'blue':'cyan')}</td>
+    <td class="px-4 py-3 text-muted">${esc(state.lang==='zh'?j.dept_zh:j.dept_en)}</td>
+    <td class="px-4 py-3 text-muted">${esc(state.lang==='zh'?j.loc_zh:j.loc_en)}</td>
+    <td class="px-4 py-3">${statusTag(j.status)}</td>
+    <td class="px-4 py-3 whitespace-nowrap">${btn(U('edit'),`edit:jobs:${j.id}`,'default')} ${btn(U('del'),`del:jobs:${j.id}`,'danger')}</td></tr>`).join('') : emptyRow(7);
+  return pageHead(btn(U('add'),'add:jobs','primary')) + card('', table([ '', U('jTitle'), U('jType'), U('jDept'), U('jLoc'), U('status'), U('op')], rows));
+}
+
+/* ============ 应聘 ============ */
+function renderApplicants(){
+  const stOpts = [['wait',U('statusWait')],['contacted',U('statusContacted')],['hired',U('statusHired')],['reject',U('statusReject')]];
+  const rows = applicants.length ? applicants.map(a=>`<tr class="border-b border-line hover:bg-[#fafafa]">
+    <td class="px-4 py-3 font-medium">${esc(a.name)}</td>
+    <td class="px-4 py-3 text-muted">${esc(jobName(a.job_id))}</td>
+    <td class="px-4 py-3">${esc(a.phone)}</td>
+    <td class="px-4 py-3"><a class="text-primary" href="#" onclick="return false">${esc(a.resume)}</a></td>
+    <td class="px-4 py-3">${esc(a.source)}</td>
+    <td class="px-4 py-3">${esc(a.created_at)}</td>
+    <td class="px-4 py-3"><select data-action="set-status" data-type="applicant" data-id="${a.id}" class="ant-select px-2 py-1 text-sm" style="min-height:32px">${stOpts.map(([v,t])=>`<option value="${v}" ${a.status===v?'selected':''}>${t}</option>`).join('')}</select></td></tr>`).join('') : emptyRow(7);
+  return pageHead() + card('', table([ U('apName'), U('apJob'), U('apPhone'), U('apResume'), U('apSource'), U('apTime'), U('status')], rows));
+}
+
+/* ============ 预约 ============ */
+function renderBookings(){
+  const stOpts = [['wait',U('bkWait')],['done',U('bkDone')],['convert',U('bkConvert')],['invalid',U('bkInvalid')]];
+  const rows = bookings.length ? bookings.map(b=>`<tr class="border-b border-line hover:bg-[#fafafa]">
+    <td class="px-4 py-3 font-medium">${esc(b.name)}</td>
+    <td class="px-4 py-3">${tag(b.btype,'blue')}</td>
+    <td class="px-4 py-3">${esc(b.phone)}</td>
+    <td class="px-4 py-3">${esc(b.expect_at)}</td>
+    <td class="px-4 py-3">${esc(b.source)}</td>
+    <td class="px-4 py-3">${esc(b.created_at)}</td>
+    <td class="px-4 py-3"><select data-action="set-status" data-type="booking" data-id="${b.id}" class="ant-select px-2 py-1 text-sm" style="min-height:32px">${stOpts.map(([v,t])=>`<option value="${v}" ${b.status===v?'selected':''}>${t}</option>`).join('')}</select></td></tr>`).join('') : emptyRow(7);
+  return pageHead() + card('', table([ U('bkName'), U('bkType'), U('apPhone'), U('bkExpect'), U('bkSource'), U('bkTime'), U('status')], rows));
+}
+
+/* ============ 首页 Banner ============ */
+function renderBanners(){
+  const rows = banners.length ? banners.map(b=>`<tr class="border-b border-line hover:bg-[#fafafa]">
+    <td class="px-4 py-3">${b.img?`<img src="${esc(b.img)}" class="w-16 h-9 rounded object-cover">`:`<span class="inline-block w-16 h-9 rounded" style="background:${esc(b.image)}"></span>`}</td>
+    <td class="px-4 py-3 font-medium">${esc(state.lang==='zh'?b.title_zh:b.title_en)}</td>
+    <td class="px-4 py-3 text-muted">${esc(b.link)}</td>
+    <td class="px-4 py-3">${b.sort}</td>
+    <td class="px-4 py-3">${b.enabled?tag(U('bEnabled'),'green'):tag(U('offline'),'gray')}</td>
+    <td class="px-4 py-3 whitespace-nowrap">${btn(U('edit'),`edit:banners:${b.id}`,'default')} ${btn(U('del'),`del:banners:${b.id}`,'danger')}</td></tr>`).join('') : emptyRow(6);
+  return pageHead(btn(U('add'),'add:banners','primary')) + card('', table([ U('bImg'), U('bTitle'), U('bLink'), U('sort'), U('bEnabled'), U('op') ], rows));
+}
+
+/* ============ 页面：首页内容（品牌实力 + 四大优势） ============ */
+function renderPageHome(){
+  const h = pageBlocks.home;
+  const st = h.stats.map((s,i)=>`
+    <div class="flex gap-2 items-end mb-2">
+      <div class="flex-1"><label class="block text-sm mb-1">${U('statNum')} ${i+1}</label><input id="stat_n_${i}" class="ant-input w-full px-3 py-2" value="${esc(s.n)}"></div>
+      <div class="flex-1"><label class="block text-sm mb-1">${U('statLabel')} ${i+1}（${U('zhCol')}）</label><input id="stat_lzh_${i}" class="ant-input w-full px-3 py-2" value="${esc(s.l_zh)}"></div>
+      <div class="flex-1"><label class="block text-sm mb-1">${U('statLabel')} ${i+1}（${U('enCol')}）</label><input id="stat_len_${i}" class="ant-input w-full px-3 py-2" value="${esc(s.l_en)}"></div>
+    </div>`).join('');
+  const ad = h.adv.map((a,i)=>`
+    <div class="mb-3 p-3 border border-line rounded-lg">
+      <div class="flex gap-2 mb-2">
+        <div class="flex-1"><label class="block text-sm mb-1">${U('advTitle')} ${i+1}（${U('zhCol')}）</label><input id="adv_tzh_${i}" class="ant-input w-full px-3 py-2" value="${esc(a.t_zh)}"></div>
+        <div class="flex-1"><label class="block text-sm mb-1">${U('advTitle')} ${i+1}（${U('enCol')}）</label><input id="adv_ten_${i}" class="ant-input w-full px-3 py-2" value="${esc(a.t_en)}"></div>
+      </div>
+      <div class="flex gap-2">
+        <div class="flex-1"><label class="block text-sm mb-1">${U('advDesc')} ${i+1}（${U('zhCol')}）</label><textarea id="adv_dzh_${i}" class="ant-textarea w-full px-3 py-2" rows="2">${esc(a.d_zh)}</textarea></div>
+        <div class="flex-1"><label class="block text-sm mb-1">${U('advDesc')} ${i+1}（${U('enCol')}）</label><textarea id="adv_den_${i}" class="ant-textarea w-full px-3 py-2" rows="2">${esc(a.d_en)}</textarea></div>
+      </div>
+    </div>`).join('');
+  return pageHead(btn(U('save'),'save:home','primary'))
+    + card(U('statBlock'), st)
+    + card(U('advBlock'), ad);
+}
+/* ============ 页面：关于栖木 ============ */
+function renderPageAbout(){
+  const b = pageBlocks.about;
+  return pageHead(btn(U('save'),'save:about','primary')) + card('', `
+    <div class="mb-4"><label class="block text-sm mb-1">${U('zhCol')}</label><textarea id="about_zh" class="ant-textarea w-full px-3 py-2" rows="5">${esc(b.body_zh)}</textarea></div>
+    <div><label class="block text-sm mb-1">${U('enCol')}</label><textarea id="about_en" class="ant-textarea w-full px-3 py-2" rows="5">${esc(b.body_en)}</textarea></div>`);
+}
+/* ============ 页面：发展历程 ============ */
+function renderPageHistory(){
+  const rows = milestones.length ? milestones.map(m=>`<tr class="border-b border-line">
+    <td class="px-4 py-3">${thumbOrColor(m.img, '#ccc', 'inline-block w-10 h-10')}</td>
+    <td class="px-4 py-3 font-serif text-lg text-primary">${esc(m.year)}</td>
+    <td class="px-4 py-3">${esc(state.lang==='zh'?m.title_zh:m.title_en)}</td>
+    <td class="px-4 py-3 text-muted">${esc(state.lang==='zh'?m.desc_zh:m.desc_en)}</td>
+    <td class="px-4 py-3 whitespace-nowrap">${btn(U('edit'),`edit:history:${m.id}`,'default')} ${btn(U('del'),`del:history:${m.id}`,'danger')}</td></tr>`).join('') : emptyRow(5);
+  return pageHead(btn(U('add'),'add:history','primary')) + card('', table([ '', U('history'), U('about'), U('brand'), U('op')], rows));
+}
+/* ============ 页面：品牌介绍 ============ */
+function renderPageBrand(){
+  const b = pageBlocks.brand;
+  const hw = honors.length ? honors.map(h=>`<div class="inline-flex flex-col items-center mr-4 mb-4 p-3 border border-line rounded-lg w-28 text-center">
+    <span class="w-12 h-12 rounded-full mb-2 overflow-hidden flex items-center justify-center" style="background:${h.image}">${h.img?`<img src="${esc(h.img)}" class="w-full h-full object-cover">`:''}</span>
+    <div class="text-sm font-medium">${esc(state.lang==='zh'?h.name_zh:h.name_en)}</div><div class="text-xs text-muted">${esc(h.year)}</div></div>`).join('') : `<span class="text-muted text-sm">${U('empty')}</span>`;
+  return pageHead(btn(U('save'),'save:brand','primary')) + card(U('culture'), `<textarea id="brand_culture_zh" class="ant-textarea w-full px-3 py-2 mb-3" rows="3">${esc(b.culture_zh)}</textarea><textarea id="brand_culture_en" class="ant-textarea w-full px-3 py-2" rows="3">${esc(b.culture_en)}</textarea>`)
+    + card(U('honorWall'), `<div class="flex flex-wrap">${hw}</div><div class="mt-3">${btn(U('add'),'add:honor','default')}</div>`);
+}
+/* ============ 页面：联系我们 ============ */
+function renderPageContact(){
+  const c = pageBlocks.contact;
+  const f = (id,label,val)=>`<div class="mb-4"><label class="block text-sm mb-1">${label}</label><input id="${id}" class="ant-input w-full px-3 py-2" value="${esc(val)}"></div>`;
+  return pageHead(btn(U('save'),'save:contact','primary')) + card('', `
+    ${f('contact_company',U('companyName'),c.company_name)} ${f('contact_address',U('address'),c.address)}
+    ${f('contact_phone',U('phone'),c.phone)} ${f('contact_email',U('email'),c.email)}
+    ${f('contact_hours',U('hours'),c.hours)} ${f('contact_map',U('mapUrl'),c.map_url)}`);
+}
+/* ============ 页面：页脚 ============ */
+function renderPageFooter(){
+  const f = pageBlocks.footer;
+  return pageHead(btn(U('save'),'save:footer','primary')) + card('', `
+    <div class="mb-4"><label class="block text-sm mb-1">${U('copyright')}</label><input id="footer_copyright" class="ant-input w-full px-3 py-2" value="${esc(f.copyright)}"></div>
+    <div><label class="block text-sm mb-1">${U('icp')}</label><input id="footer_icp" class="ant-input w-full px-3 py-2" value="${esc(f.icp)}"></div>`);
+}
+
+/* ============ 管理员账号 ============ */
+function renderAdmins(){
+  const list = allAccounts();
+  const rows = list.map(a=>`<tr class="border-b border-line hover:bg-[#fafafa]">
+    <td class="px-4 py-3">${esc(a.username)}${a.registered?'<span class="ml-1 text-[10px]" style="color:#1677ff">'+U('registered')+'</span>':''}</td>
+    <td class="px-4 py-3">${esc(a.name)}</td>
+    <td class="px-4 py-3 text-muted">${esc(a.email||'-')}</td>
+    <td class="px-4 py-3">${tag(U('roleLabel')[a.role], a.role==='super_admin'?'gold':'blue')}</td>
+    <td class="px-4 py-3">${a.status==='enabled'?tag(U('enabled'),'green'):tag(U('disabled'),'gray')}</td>
+    <td class="px-4 py-3 whitespace-nowrap">${a.registered ? btn(U('del'),`del:reg:${a.id}`,'danger') : btn(U('edit'),`edit:admins:${a.id}`,'default')+' '+btn(U('del'),`del:admins:${a.id}`,'danger')}</td></tr>`).join('');
+  return pageHead(btn(U('add'),'add:admins','primary')) + card('', table([ U('accUser'), U('accName'), U('email'), U('accRole'), U('accStatus'), U('op')], rows));
+}
+
+/* ============ 角色权限矩阵 ============ */
+function renderRoles(){
+  const modules = [
+    ['dashboard',U('dashboard')],['series',U('series')],['products',U('products')],['cases',U('cases')],
+    ['news',U('news')],['jobs',U('jobs')],['applicants',U('applicants')],['bookings',U('bookings')],
+    ['banners',U('banners')],['page-home',U('home')],['page-about',U('about')],['page-history',U('history')],['page-brand',U('brand')],
+    ['page-contact',U('contact')],['page-footer',U('footer')],['admins',U('admins')],['roles',U('roles')],
+  ];
+  const roles = ['super_admin','editor','hr'];
+  const cell = (m,r)=>{ const ok = perm[m] && perm[m].includes(r); return `<td class="px-4 py-3 text-center">${ok?'<span style="color:#52c41a">●</span>':'<span style="color:#bfbfbf">○</span>'}</td>`; };
+  const rows = modules.map(([m,l])=>`<tr class="border-b border-line"><td class="px-4 py-3">${l}</td>${roles.map(r=>cell(m,r)).join('')}</tr>`).join('');
+  return pageHead() + card(U('permMatrix'), table([U('module'), U('superAdmin'), U('editor'), U('hr')], rows));
+}
+
+/* ============ 模态表单 ============ */
+function field(id,label,val,ph){ return `<div class="mb-3"><label class="block text-xs text-muted mb-1">${label}</label><input id="${id}" class="ant-input w-full px-3 py-2" value="${esc(val)}" placeholder="${ph||''}"></div>`; }
+function fieldArea(id,label,val){ return `<div class="mb-3"><label class="block text-xs text-muted mb-1">${label}</label><textarea id="${id}" class="ant-textarea w-full px-3 py-2" rows="3">${esc(val)}</textarea></div>`; }
+function imgUploadField(draft, fallbackColor, label){
+  const lbl = label || U('cover');
+  const preview = draft.img ? `<img src="${esc(draft.img)}" class="w-full h-full object-cover">`
+    : `<span class="block w-full h-full" style="background:${esc(fallbackColor||'#ccc')}"></span>`;
+  return `<div class="mb-3"><label class="block text-xs text-muted mb-1">${esc(lbl)} · ${U('customImg')||'自定义图片'}</label>
+    <div class="flex items-center gap-3">
+      <div class="w-16 h-16 rounded border border-line overflow-hidden flex items-center justify-center bg-[#fafafa]">${preview}</div>
+      <div>
+        <input id="m_img_file" type="file" accept="image/*" class="block text-xs">
+        ${draft.img?`<button data-action="rm-img-field" class="block text-xs text-danger mt-1">${U('delImg')}</button>`:''}
+      </div>
+    </div></div>`;
+}
+/* 表格缩略图：有上传图显示图片，否则回退色块 */
+function thumbOrColor(src, fallback, cls){
+  const isImg = src && (String(src).startsWith('data:') || String(src).startsWith('http'));
+  return isImg
+    ? `<img src="${esc(src)}" class="${cls} rounded object-cover">`
+    : `<span class="${cls} rounded" style="background:${esc(fallback||src||'#ccc')}"></span>`;
+}
+/* 产品多图缩略图（支持图片或色块回退） */
+function prodThumb(im, i){
+  const inner = (im && (String(im).startsWith('data:') || String(im).startsWith('http')))
+    ? `<img src="${esc(im)}" class="w-full h-full object-cover">`
+    : `<span class="block w-full h-full" style="background:${esc(im||'#ccc')}"></span>`;
+  return `<span class="relative inline-block"><span class="inline-block w-12 h-12 rounded overflow-hidden" style="width:48px;height:48px">${inner}</span><button data-action="rm-img" data-i="${i}" class="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-danger text-white text-xs leading-none">×</button></span>`;
+}
+function renderModal(){
+  const {type,id,draft} = state.modal;
+  let body='', title=U('add');
+  if(type==='series'){
+    title = id?U('edit'):U('add');
+    body = field('m_name_zh',U('seriesName')+'（'+U('zhCol')+'）',draft.name_zh) + field('m_name_en',U('seriesName')+'（'+U('enCol')+'）',draft.name_en)
+      + field('m_sort',U('sort'),draft.sort)
+      + field('m_cover',U('cover')+'（'+U('color')+'）',draft.cover)
+      + imgUploadField(draft, draft.cover, U('cover'))
+      + `<label class="flex items-center gap-2 text-sm"><input id="m_status" type="checkbox" ${draft.status==='online'?'checked':''}> ${U('online')}</label>`;
+  } else if(type==='products'){
+    title = id?U('edit'):U('add');
+    const opts = categories.map(c=>`<option value="${c.id}" ${draft.series===c.id?'selected':''}>${state.lang==='zh'?c.name_zh:c.name_en}</option>`).join('');
+    body = field('m_name_zh',U('pName')+'（'+U('zhCol')+'）',draft.name_zh) + field('m_name_en',U('pName')+'（'+U('enCol')+'）',draft.name_en)
+      + `<div class="mb-3"><label class="block text-xs text-muted mb-1">${U('pSeries')}</label><select id="m_series" class="ant-select w-full px-3 py-2" style="min-height:38px">${opts}</select></div>`
+      + fieldArea('m_params',U('pParams'),draft.params)
+      + `<div class="mb-3"><label class="block text-xs text-muted mb-1">${U('pDesc')}（${U('zhCol')}）</label><textarea id="m_desc_zh" class="ant-textarea w-full px-3 py-2" rows="2">${esc(draft.desc_zh)}</textarea></div>`
+      + `<div class="mb-3"><label class="block text-xs text-muted mb-1">${U('pDesc')}（${U('enCol')}）</label><textarea id="m_desc_en" class="ant-textarea w-full px-3 py-2" rows="2">${esc(draft.desc_en)}</textarea></div>`
+      + `<div class="mb-3"><label class="block text-xs text-muted mb-1">${U('multiImg')}</label><div id="m_imgs" class="flex gap-2 flex-wrap mb-2">${draft.images.map((im,i)=>prodThumb(im,i)).join('')}</div><input id="m_imgs_file" type="file" accept="image/*" multiple class="block text-xs"></div>`
+      + `<label class="flex items-center gap-2 text-sm"><input id="m_status" type="checkbox" ${draft.status==='online'?'checked':''}> ${U('online')}</label>`;
+  } else if(type==='cases'){
+    title = id?U('edit'):U('add');
+    body = field('m_title_zh',U('cTitle')+'（'+U('zhCol')+'）',draft.title_zh) + field('m_title_en',U('cTitle')+'（'+U('enCol')+'）',draft.title_en)
+      + field('m_cat',U('cCat'),draft.cat) + fieldArea('m_summary_zh',U('cSummary')+'（'+U('zhCol')+'）',draft.summary_zh)
+      + fieldArea('m_body_zh',U('cBody')+'（'+U('zhCol')+'）',draft.body_zh) + fieldArea('m_body_en',U('cBody')+'（'+U('enCol')+'）',draft.body_en)
+      + imgUploadField(draft, draft.cover, U('cover')) + field('m_sort',U('sort'),draft.sort)
+      + `<label class="flex items-center gap-2 text-sm"><input id="m_status" type="checkbox" ${draft.status==='online'?'checked':''}> ${U('online')}</label>`;
+  } else if(type==='news'){
+    title = id?U('edit'):U('add');
+    body = `<div class="mb-3"><label class="block text-xs text-muted mb-1">${U('nCat')}</label><select id="m_cat" class="ant-select w-full px-3 py-2" style="min-height:38px"><option value="company" ${draft.category==='company'?'selected':''}>企业新闻</option><option value="industry" ${draft.category==='industry'?'selected':''}>行业资讯</option></select></div>`
+      + field('m_title_zh',U('nTitle')+'（'+U('zhCol')+'）',draft.title_zh) + field('m_title_en',U('nTitle')+'（'+U('enCol')+'）',draft.title_en)
+      + fieldArea('m_summary_zh',U('nSummary')+'（'+U('zhCol')+'）',draft.summary_zh) + fieldArea('m_body_zh',U('nBody')+'（'+U('zhCol')+'）',draft.body_zh) + fieldArea('m_body_en',U('nBody')+'（'+U('enCol')+'）',draft.body_en)
+      + imgUploadField(draft, draft.cover, U('cover')) + field('m_publish',U('nPublish')+'（YYYY-MM-DD HH:mm）',draft.publish_at)
+      + `<div class="mb-3"><label class="block text-xs text-muted mb-1">${U('status')}</label><select id="m_status" class="ant-select w-full px-3 py-2" style="min-height:38px"><option value="draft" ${draft.status==='draft'?'selected':''}>${U('draft')}</option><option value="published" ${draft.status==='published'?'selected':''}>${U('published')}</option><option value="unpublished" ${draft.status==='unpublished'?'selected':''}>${U('unpublished')}</option></select></div>`;
+  } else if(type==='jobs'){
+    title = id?U('edit'):U('add');
+    body = `<div class="mb-3"><label class="block text-xs text-muted mb-1">${U('jType')}</label><select id="m_type" class="ant-select w-full px-3 py-2" style="min-height:38px"><option value="social" ${draft.type==='social'?'selected':''}>${U('jSocial')}</option><option value="campus" ${draft.type==='campus'?'selected':''}>${U('jCampus')}</option></select></div>`
+      + field('m_title_zh',U('jTitle')+'（'+U('zhCol')+'）',draft.title_zh) + field('m_title_en',U('jTitle')+'（'+U('enCol')+'）',draft.title_en)
+      + field('m_dept_zh',U('jDept')+'（'+U('zhCol')+'）',draft.dept_zh) + field('m_loc_zh',U('jLoc')+'（'+U('zhCol')+'）',draft.loc_zh) + field('m_loc_en',U('jLoc')+'（'+U('enCol')+'）',draft.loc_en)
+      + fieldArea('m_duty_zh',U('jDuty')+'（'+U('zhCol')+'）',draft.duty_zh) + fieldArea('m_duty_en',U('jDuty')+'（'+U('enCol')+'）',draft.duty_en)
+      + fieldArea('m_req_zh',U('jReq')+'（'+U('zhCol')+'）',draft.req_zh)       + fieldArea('m_req_en',U('jReq')+'（'+U('enCol')+'）',draft.req_en)
+      + imgUploadField(draft, '#ccc', U('cover'))
+      + `<label class="flex items-center gap-2 text-sm"><input id="m_status" type="checkbox" ${draft.status==='hiring'?'checked':''}> ${U('jStatus')}</label>`;
+  } else if(type==='banners'){
+    title = id?U('edit'):U('add');
+    body = field('m_title_zh',U('nTitle')+'（'+U('zhCol')+'）',draft.title_zh) + field('m_title_en',U('nTitle')+'（'+U('enCol')+'）',draft.title_en)
+      + field('m_image',U('bImg')+'（'+U('color')+'）',draft.image) + imgUploadField(draft, draft.image, U('bImg'))
+      + field('m_link',U('bLink'),draft.link) + field('m_sort',U('sort'),draft.sort)
+      + `<label class="flex items-center gap-2 text-sm"><input id="m_enabled" type="checkbox" ${draft.enabled?'checked':''}> ${U('bEnabled')}</label>`;
+  } else if(type==='admins'){
+    title = id?U('edit'):U('add');
+    body = field('m_username',U('accUser'),draft.username) + field('m_name',U('accName'),draft.name)
+      + `<div class="mb-3"><label class="block text-xs text-muted mb-1">${U('accRole')}</label><select id="m_role" class="ant-select w-full px-3 py-2" style="min-height:38px"><option value="super_admin" ${draft.role==='super_admin'?'selected':''}>${U('roleLabel').super_admin}</option><option value="editor" ${draft.role==='editor'?'selected':''}>${U('roleLabel').editor}</option><option value="hr" ${draft.role==='hr'?'selected':''}>${U('roleLabel').hr}</option></select></div>`
+      + `<label class="flex items-center gap-2 text-sm"><input id="m_status" type="checkbox" ${draft.status==='enabled'?'checked':''}> ${U('enabled')}</label>`;
+  } else if(type==='history'){
+    title = id?U('edit'):U('add');
+    body = field('m_year',U('history')+'（'+U('sort')+'）',draft.year) + imgUploadField(draft, '#ccc', U('cover'))
+      + field('m_title_zh',U('about')+'（'+U('zhCol')+'）',draft.title_zh) + field('m_title_en',U('about')+'（'+U('enCol')+'）',draft.title_en)
+      + fieldArea('m_desc_zh',U('brand')+'（'+U('zhCol')+'）',draft.desc_zh) + fieldArea('m_desc_en',U('brand')+'（'+U('enCol')+'）',draft.desc_en);
+  } else if(type==='honor'){
+    title = id?U('edit'):U('add');
+    body = field('m_name_zh',U('honorName')+'（'+U('zhCol')+'）',draft.name_zh) + field('m_name_en',U('honorName')+'（'+U('enCol')+'）',draft.name_en) + field('m_year',U('honorYear'),draft.year) + imgUploadField(draft, draft.image, U('cover'));
+  }
+  return `<div class="fixed inset-0 bg-black/40 flex items-center justify-center z-50" data-action="modal-bg">
+    <div class="bg-white rounded-lg w-[520px] max-w-[92vw] max-h-[88vh] overflow-y-auto pro-shadow fade">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-line"><h3 class="font-semibold">${title}</h3><button data-action="modal-close" class="text-muted text-xl leading-none hover:text-ink">×</button></div>
+      <div class="p-5">${body}</div>
+      <div class="flex justify-end gap-2 px-5 py-3.5 border-t border-line">
+        <button data-action="modal-close" class="rounded-md px-4 py-1.5 text-sm border border-[#d9d9d9]" style="min-height:34px">${U('cancel')}</button>
+        <button data-action="modal-save" class="rounded-md px-4 py-1.5 text-sm text-white" style="background:#1677ff;min-height:34px">${U('save')}</button>
+      </div>
+    </div></div>`;
+}
+
+/* ============ 渲染 ============ */
+function render(){
+  const app = document.getElementById('app');
+  app.innerHTML = state.logged ? renderShell() : renderLogin();
+  window.scrollTo(0,0);
+}
+
+/* ============ 交互 ============ */
+const COLORS=['#C9A57B','#B9A18C','#9CA98C','#D9CFC2','#A9744F','#8A6A47','#6B4A35','#5E6B4F','#B7ADA0'];
+function openModal(type,id){
+  let draft={};
+  if(type==='series'){ const o=categories.find(x=>String(x.id)===String(id)); draft = o?{...o}:(id?{}:{name_zh:'',name_en:'',sort:categories.length+1,cover:'#C9A57B',status:'online'}); }
+  else if(type==='products'){ const o=products.find(x=>x.id===id); draft = o?{...o,images:[...o.images]}:{name_zh:'',name_en:'',series:categories[0]&&categories[0].id,params:'',desc_zh:'',desc_en:'',images:['#C9A57B'],status:'online'}; }
+  else if(type==='cases'){ const o=cases.find(x=>x.id===id); draft = o?{...o}:{title_zh:'',title_en:'',cat:'住宅',summary_zh:'',body_zh:'',body_en:'',cover:'#C9A57B',sort:cases.length+1,status:'online'}; }
+  else if(type==='news'){ const o=news.find(x=>x.id===id); draft = o?{...o}:{category:'company',title_zh:'',title_en:'',summary_zh:'',body_zh:'',body_en:'',cover:'#C9A57B',publish_at:'2026-08-17 10:00',status:'draft'}; }
+  else if(type==='jobs'){ const o=jobs.find(x=>x.id===id); draft = o?{...o}:{type:'social',title_zh:'',title_en:'',dept_zh:'',loc_zh:'',loc_en:'',duty_zh:'',duty_en:'',req_zh:'',req_en:'',status:'hiring'}; }
+  else if(type==='banners'){ const o=banners.find(x=>x.id===id); draft = o?{...o}:{title_zh:'',title_en:'',image:'#4A3225',link:'/',sort:banners.length+1,enabled:true}; }
+  else if(type==='admins'){ const o=admins.find(x=>x.id===id); draft = o?{...o}:{username:'',name:'',role:'editor',status:'enabled'}; }
+  else if(type==='history'){ const o=milestones.find(x=>x.id===id); draft = o?{...o}:{year:'2026',title_zh:'',title_en:'',desc_zh:'',desc_en:''}; }
+  else if(type==='honor'){ const o=honors.find(x=>x.id===id); draft = o?{...o}:{name_zh:'',name_en:'',year:'2026',image:'#C9A57B'}; }
+  state.modal = {type, id:id||null, draft};
+  render();
+}
+function closeModal(){ state.modal=null; render(); }
+function saveModal(){
+  const {type,id,draft} = state.modal;
+  const v = id => (document.getElementById(id)||{}).value;
+  const chk = id => (document.getElementById(id)||{}).checked;
+  if(type==='series'){ Object.assign(draft,{name_zh:v('m_name_zh'),name_en:v('m_name_en'),sort:+v('m_sort')||0,cover:v('m_cover'),status:chk('m_status')?'online':'offline'}); }
+  else if(type==='products'){ Object.assign(draft,{name_zh:v('m_name_zh'),name_en:v('m_name_en'),series:v('m_series'),params:v('m_params'),desc_zh:v('m_desc_zh'),desc_en:v('m_desc_en'),status:chk('m_status')?'online':'offline'}); }
+  else if(type==='cases'){ Object.assign(draft,{title_zh:v('m_title_zh'),title_en:v('m_title_en'),cat:v('m_cat'),summary_zh:v('m_summary_zh'),body_zh:v('m_body_zh'),body_en:v('m_body_en'),cover:draft.cover||'#C9A57B',img:draft.img,sort:+v('m_sort')||0,status:chk('m_status')?'online':'offline'}); }
+  else if(type==='news'){ Object.assign(draft,{category:v('m_cat'),title_zh:v('m_title_zh'),title_en:v('m_title_en'),summary_zh:v('m_summary_zh'),body_zh:v('m_body_zh'),body_en:v('m_body_en'),cover:draft.cover||'#C9A57B',img:draft.img,publish_at:v('m_publish'),status:v('m_status')}); }
+  else if(type==='jobs'){ Object.assign(draft,{type:v('m_type'),title_zh:v('m_title_zh'),title_en:v('m_title_en'),dept_zh:v('m_dept_zh'),loc_zh:v('m_loc_zh'),loc_en:v('m_loc_en'),duty_zh:v('m_duty_zh'),duty_en:v('m_duty_en'),req_zh:v('m_req_zh'),req_en:v('m_req_en'),img:draft.img,status:chk('m_status')?'hiring':'closed'}); }
+  else if(type==='banners'){ Object.assign(draft,{title_zh:v('m_title_zh'),title_en:v('m_title_en'),image:v('m_image'),link:v('m_link'),sort:+v('m_sort')||0,enabled:chk('m_enabled')}); }
+  else if(type==='admins'){ Object.assign(draft,{username:v('m_username'),name:v('m_name'),role:v('m_role'),status:chk('m_status')?'enabled':'disabled'}); }
+  else if(type==='history'){ Object.assign(draft,{year:v('m_year'),title_zh:v('m_title_zh'),title_en:v('m_title_en'),desc_zh:v('m_desc_zh'),desc_en:v('m_desc_en'),img:draft.img}); }
+  else if(type==='honor'){ Object.assign(draft,{name_zh:v('m_name_zh'),name_en:v('m_name_en'),year:v('m_year'),image:draft.img||draft.image||'#C9A57B',img:draft.img}); }
+  const arrMap = {series:categories, products, cases, news, jobs, banners, admins, history:milestones, honor:honors};
+  const arr = arrMap[type];
+  if(id){ const i=arr.findIndex(x=>String(x.id)===String(id)); if(i>=0) arr[i]=draft; }
+  else { draft.id = nextId(arr); arr.push(draft); }
+  state.modal=null; render(); toast(U('saved')); publishCMS();
+}
+function nextId(arr){ let m=0; for(const x of arr){ const n = (typeof x.id==='number')?x.id:(parseInt(x.id,10)||0); if(n>m) m=n; } return m+1; }
+function delItem(type,id){
+  if(type==='series' && products.some(p=>String(p.series)===String(id))){ toast(U('seriesInUse')); return; }
+  if(!confirm(U('confirmDel'))) return;
+  const arrMap = {series:categories, products, cases, news, jobs, banners, admins, history:milestones, honor:honors};
+  const arr = arrMap[type]; const i=arr.findIndex(x=>String(x.id)===String(id)); if(i>=0) arr.splice(i,1);
+  render(); toast(U('saved')); publishCMS();
+}
+document.addEventListener('click', e=>{
+  const a = e.target.closest('[data-action]'); if(!a) return;
+  const act = a.dataset.action; const page = a.dataset.page;
+  if(act==='nav'){ state.page = page.startsWith('nav:')?page.slice(4):page; if(state.page&&state.page.startsWith('nav:')) state.page=page.split(':')[1]; render(); }
+  else if(act==='logout'){ state.logged=false; state.modal=null; render(); }
+  else if(act==='do-login'){
+    const u=document.getElementById('loginUser').value.trim(), p=document.getElementById('loginPass').value;
+    const acc = findAccount(u);
+    if(acc && checkPassword(acc, p) && acc.status==='enabled'){
+      state.logged=true; state.role=acc.role; state.user=acc.name; state.page='dashboard'; state.attempts=0; render();
+    }
+    else { state.attempts++; const err=document.getElementById('loginErr'); if(err) err.textContent = U('loginFail') + (state.attempts>=5?' · '+U('locked'):''); }
+  }
+  else if(act==='auth:login'){ state.authView='login'; render(); }
+  else if(act==='auth:register'){ state.authView='register'; render(); }
+  else if(act==='auth:forgot'){ state.authView='forgot'; state.fpStep=1; state.fpEmail=''; render(); }
+  else if(act==='do-register'){
+    const err=document.getElementById('loginErr');
+    const email=document.getElementById('regEmail').value.trim();
+    const username=document.getElementById('regUser').value.trim();
+    const name=document.getElementById('regName').value.trim();
+    const p1=document.getElementById('regPass').value, p2=document.getElementById('regPass2').value;
+    const role=document.getElementById('regRole').value;
+    const fail=msg=>{ if(err) err.textContent=msg; };
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail(U('emailInvalid'));
+    if(!/^[A-Za-z0-9_]{3,20}$/.test(username)) return fail(U('userFormat'));
+    if(!name) return fail(U('nameRequired'));
+    if(p1.length<6) return fail(U('pwdShort'));
+    if(p1!==p2) return fail(U('pwdMismatch'));
+    if(findAccount(email)) return fail(U('emailUsed'));
+    if(findAccount(username)) return fail(U('userUsed'));
+    const reg=loadRegAccounts();
+    reg.push({ id:nextAccId(), email:email.toLowerCase(), username:username, password:p1, name:name, role:role, status:'enabled', registered:true, created_at:new Date().toISOString().slice(0,10) });
+    saveRegAccounts(reg);
+    toast(U('regSuccess'));
+    state.authView='login'; render();
+  }
+  else if(act==='forgot-check'){
+    const err=document.getElementById('loginErr');
+    const email=document.getElementById('fpEmail').value.trim();
+    const acc=findAccount(email);
+    if(!acc){ if(err) err.textContent=U('emailNotFound'); return; }
+    state.fpEmail=email; state.fpStep=2; render();
+  }
+  else if(act==='do-reset'){
+    const err=document.getElementById('loginErr');
+    const p1=document.getElementById('fpPass').value, p2=document.getElementById('fpPass2').value;
+    if(p1.length<6){ if(err) err.textContent=U('pwdShort'); return; }
+    if(p1!==p2){ if(err) err.textContent=U('pwdMismatch'); return; }
+    const acc=findAccount(state.fpEmail);
+    if(!acc){ if(err) err.textContent=U('emailNotFound'); return; }
+    setPassword(acc, p1);
+    toast(U('pwdReset'));
+    state.authView='login'; state.fpStep=1; state.fpEmail=''; render();
+  }
+  else if(act==='modal-close' || act==='modal-bg'){ if(act==='modal-bg' && e.target!==a) return; closeModal(); }
+  else if(act==='modal-save'){ saveModal(); }
+  else if(act.startsWith('add:')){ openModal(act.slice(4), null); }
+  else if(act.startsWith('edit:')){ const [t,id]=act.slice(5).split(':'); openModal(t, id); }
+  else if(act.startsWith('del:reg:')){ const rid=act.slice(8); if(!confirm(U('confirmDel'))) return; const reg=loadRegAccounts(); const i=reg.findIndex(function(x){ return String(x.id)===String(rid); }); if(i>=0){ reg.splice(i,1); saveRegAccounts(reg); } render(); toast(U('saved')); }
+  else if(act.startsWith('del:')){ const [t,id]=act.slice(4).split(':'); delItem(t, id); }
+  else if(act==='rm-img'){ if(state.modal){ state.modal.draft.images.splice(+a.dataset.i,1); render(); } }
+  else if(act==='rm-img-field'){ if(state.modal){ state.modal.draft.img=null; render(); } }
+  else if(act==='save:home'){
+    const h = pageBlocks.home;
+    for(let i=0;i<4;i++){
+      h.stats[i] = { n:val('stat_n_'+i), l_zh:val('stat_lzh_'+i), l_en:val('stat_len_'+i) };
+      h.adv[i] = { t_zh:val('adv_tzh_'+i), t_en:val('adv_ten_'+i), d_zh:val('adv_dzh_'+i), d_en:val('adv_den_'+i) };
+    }
+    toast(U('saved')); publishCMS();
+  }
+  else if(act==='save:about'){ pageBlocks.about={body_zh:val('about_zh'),body_en:val('about_en')}; toast(U('saved')); publishCMS(); }
+  else if(act==='save:brand'){ pageBlocks.brand={culture_zh:val('brand_culture_zh'),culture_en:val('brand_culture_en')}; toast(U('saved')); publishCMS(); }
+  else if(act==='save:contact'){ pageBlocks.contact={company_name:val('contact_company'),address:val('contact_address'),phone:val('contact_phone'),email:val('contact_email'),hours:val('contact_hours'),map_url:val('contact_map')}; toast(U('saved')); publishCMS(); }
+  else if(act==='save:footer'){ pageBlocks.footer={copyright:val('footer_copyright'),icp:val('footer_icp')}; toast(U('saved')); publishCMS(); }
+  else if(act==='set-status'){
+    const t=a.dataset.type, id=+a.dataset.id, s=a.value;
+    if(t==='applicant'){ const x=applicants.find(y=>y.id===id); if(x) x.status=s; }
+    else { const x=bookings.find(y=>y.id===id); if(x) x.status=s; }
+    toast(U('saved'));
+  }
+});
+document.addEventListener('change', e=>{
+  const a = e.target.closest('[data-action="set-status"]'); if(a){ const t=a.dataset.type, id=+a.dataset.id, s=a.value;
+    if(t==='applicant'){ const x=applicants.find(y=>y.id===id); if(x) x.status=s; }
+    else { const x=bookings.find(y=>y.id===id); if(x) x.status=s; }
+    toast(U('saved')); return; }
+  if(e.target && e.target.id==='m_img_file'){
+    const f = e.target.files && e.target.files[0];
+    if(f){ const r = new FileReader(); r.onload = ()=>{ if(state.modal){ state.modal.draft.img = r.result; render(); } }; r.readAsDataURL(f); }
+  } else if(e.target && e.target.id==='m_imgs_file'){
+    const files = e.target.files;
+    if(files && files.length){ let pending = files.length;
+      for(let k=0;k<files.length;k++){ const r = new FileReader(); r.onload = ()=>{ if(state.modal){ state.modal.draft.images.push(r.result); if(--pending===0) render(); } }; r.readAsDataURL(files[k]); } }
+  }
+});
+function val(id){ const el=document.getElementById(id); return el?el.value:''; }
+
+/* 初始 */
+publishCMS();
+render();
+</script>
+</body>
+</html>
