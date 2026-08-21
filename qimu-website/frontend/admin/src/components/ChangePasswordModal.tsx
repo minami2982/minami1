@@ -42,7 +42,7 @@ export default function ChangePasswordModal({ open, onClose }: Props) {
       onOk={handleOk}
       onCancel={() => { form.resetFields(); onClose(); }}
       confirmLoading={changeMut.isPending}
-      destroyOnClose
+      destroyOnHidden
     >
       <Form form={form} layout="vertical" className="pt-2">
         <Form.Item

@@ -15,6 +15,13 @@ export const en = {
     page: 'Page',
     total: 'Total',
     items: 'items',
+    // Pagination component (upgraded 2026-08-21)
+    first: 'First',
+    last: 'Last',
+    prev: 'Previous',
+    next: 'Next',
+    goto: 'Go to',
+    go: 'Go',
   },
   nav: {
     home: 'Home',
@@ -62,6 +69,8 @@ export const en = {
     desc: 'Description',
     related: 'Related Products',
     category: 'Category',
+    priceFilter: 'Price',
+    priceAll: 'Any',
     empty: 'No products found. Try adjusting filters.',
   },
   cases: {

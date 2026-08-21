@@ -6,13 +6,16 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "postinstall": "node scripts/patch-ckeditor-utils.mjs",
+    "patch:ckeditor": "node scripts/patch-ckeditor-utils.mjs"
   },
   "dependencies": {
     "@ant-design/icons": "^5.4.0",
     "@tanstack/react-query": "^5.51.0",
     "antd": "^5.19.0",
     "axios": "^1.7.0",
+    "ckeditor5": "^44.3.0",
     "dayjs": "^1.11.11",
     "i18next": "^23.11.0",
     "react": "^18.3.1",

@@ -122,13 +122,13 @@ r = client.post(
     headers=auth(ED),
 )
 check("拒绝伪造 PNG（Pillow 校验）", r.status_code == 422)
-big = b"a" * (2 * 1024 * 1024 + 1)
+big = b"a" * (5 * 1024 * 1024 + 1)
 r = client.post(
     "/api/admin/upload/image",
     files={"file": ("big.png", big, "image/png")},
     headers=auth(ED),
 )
-check("拒绝超 2MB", r.status_code == 422)
+check("拒绝超 5MB", r.status_code == 422)
 r = client.post(
     "/api/admin/upload/resume",
     files={"file": ("evil.exe", b"MZ", "application/octet-stream")},

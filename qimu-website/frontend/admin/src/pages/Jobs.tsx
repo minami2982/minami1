@@ -12,6 +12,7 @@ import type { Job } from '@shared/types';
 import { jobsApi } from '../api';
 import { errMsg } from '../api/client';
 import { ImageUploadField } from '../components/ImageUpload';
+import RichTextEditor from '../components/RichTextEditor';
 import StatusTag from '../components/StatusTag';
 
 const TYPE_OPTIONS = [
@@ -81,8 +82,7 @@ export default function Jobs() {
   };
 
   const columns = [
-    { title: '职位', dataIndex: 'title_zh', width: 180 },
-    { title: 'English', dataIndex: 'title_en', width: 160, render: (v: string | null) => v || '—' },
+    { title: '职位', dataIndex: 'title_zh', width: 220 },
     { title: '类型', dataIndex: 'type', width: 100, render: (t: string) => (t === 'social' ? '社会' : '校园') },
     { title: '部门', dataIndex: 'dept', width: 100, render: (v: string | null) => v || '—' },
     { title: '地点', dataIndex: 'location', width: 100, render: (v: string | null) => v || '—' },
@@ -164,13 +164,23 @@ export default function Jobs() {
       <Divider orientation="left" orientationMargin={0} plain>岗位详情</Divider>
       <Row gutter={16}>
         <Col span={24}>
-          <Form.Item name="duty_zh" label="岗位职责（中文）">
-            <Input.TextArea rows={3} />
+          <Form.Item name="duty_zh" label="岗位职责">
+            {/* 富文本编辑器：key 随编辑记录变化以重挂载并回填内容；高度紧凑化 */}
+            <RichTextEditor
+              key={editing ? `edit-${editing.id}` : 'create'}
+              minHeight={200}
+              editorMinHeight={160}
+            />
           </Form.Item>
         </Col>
         <Col span={24}>
-          <Form.Item name="req_zh" label="任职要求（中文）">
-            <Input.TextArea rows={3} />
+          <Form.Item name="req_zh" label="任职要求">
+            {/* 富文本编辑器：key 随编辑记录变化以重挂载并回填内容；高度紧凑化 */}
+            <RichTextEditor
+              key={editing ? `edit-${editing.id}` : 'create'}
+              minHeight={200}
+              editorMinHeight={160}
+            />
           </Form.Item>
         </Col>
       </Row>

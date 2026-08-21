@@ -30,8 +30,14 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     >
       <AntdApp>
         <QueryClientProvider client={queryClient}>
-          {/* basename 跟随构建模式：dev=/（直访 5174），prod=/admin（Nginx 子路径托管） */}
-          <BrowserRouter basename={import.meta.env.PROD ? '/admin' : ''}>
+          {/* basename 跟随构建模式：dev=/（直访 5174），prod=/admin（Nginx 子路径托管）
+              future flags：提前开启 v7 行为，消灭 React Router 的「Future Flag Warning」控制台噪音
+                - v7_startTransition: v7 将所有路由状态更新包进 React.startTransition
+                - v7_relativeSplatPath: v7 改变通配段（*）下相对路由的解析语义 */}
+          <BrowserRouter
+            basename={import.meta.env.PROD ? '/admin' : ''}
+            future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+          >
             <App />
           </BrowserRouter>
         </QueryClientProvider>

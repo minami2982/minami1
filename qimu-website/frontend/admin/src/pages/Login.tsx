@@ -97,9 +97,9 @@ export default function Login() {
       <Modal
         title="找回密码"
         open={forgotOpen}
-        onCancel={() => setForgotOpen(false)}
+onCancel={() => setForgotOpen(false)}
         footer={null}
-        destroyOnClose
+        destroyOnHidden
       >
         <p className="text-sm text-muted mb-4">
           请输入您的用户名与注册邮箱。当前邮件服务尚未接入，提交后将生成重置凭据（预留流程）。

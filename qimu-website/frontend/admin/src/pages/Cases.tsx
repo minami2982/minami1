@@ -12,6 +12,7 @@ import type { CaseItem } from '@shared/types';
 import { casesApi } from '../api';
 import { errMsg } from '../api/client';
 import { ImageUploadField } from '../components/ImageUpload';
+import RichTextEditor from '../components/RichTextEditor';
 import StatusTag from '../components/StatusTag';
 
 const STATUS_OPTIONS = [
@@ -87,8 +88,7 @@ export default function Cases() {
           <div className="w-12 h-12 rounded" style={{ background: r.cover || '#6B4A35' }} />
         ),
     },
-    { title: '标题', dataIndex: 'title_zh', width: 220 },
-    { title: 'English', dataIndex: 'title_en', width: 180, render: (v: string | null) => v || '—' },
+    { title: '标题', dataIndex: 'title_zh', width: 260 },
     { title: '分类', dataIndex: 'cat', width: 110, render: (v: string | null) => v || '—' },
     { title: '排序', dataIndex: 'sort_order', width: 60 },
     { title: '状态', dataIndex: 'status', width: 90, render: (s: string) => <StatusTag status={s} /> },
@@ -163,13 +163,18 @@ export default function Cases() {
       <Divider orientation="left" orientationMargin={0} plain>内容详情</Divider>
       <Row gutter={16}>
         <Col span={24}>
-          <Form.Item name="summary_zh" label="摘要（中文）">
+          <Form.Item name="summary_zh" label="摘要">
             <Input.TextArea rows={2} />
           </Form.Item>
         </Col>
         <Col span={24}>
-          <Form.Item name="body_zh" label="正文（中文）">
-            <Input.TextArea rows={4} />
+          <Form.Item name="body_zh" label="正文">
+            {/* 富文本编辑器：key 随编辑记录变化以重挂载并回填内容；高度紧凑化（产品描述同样思路） */}
+            <RichTextEditor
+              key={editing ? `edit-${editing.id}` : 'create'}
+              minHeight={200}
+              editorMinHeight={160}
+            />
           </Form.Item>
         </Col>
       </Row>

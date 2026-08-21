@@ -4,14 +4,23 @@
  */
 
 const ALLOWED_TAGS = new Set([
-  'P', 'BR', 'STRONG', 'EM', 'U', 'S', 'B', 'I',
+  // 基础行内/块级文本
+  'P', 'BR', 'STRONG', 'EM', 'U', 'S', 'B', 'I', 'SMALL', 'MARK', 'DEL', 'INS', 'SUB', 'SUP',
   'H1', 'H2', 'H3', 'H4', 'H5', 'H6',
   'UL', 'OL', 'LI', 'BLOCKQUOTE', 'SPAN', 'DIV',
+  // 富文本常见块：分隔线 / 代码 / 引用块
+  'HR', 'PRE', 'CODE',
+  // 图片与图注（CKEditor 将图片包在 figure 内，figcaption 为图注）
+  'FIGURE', 'FIGCAPTION',
+  // 表格（含表头/表体/单元格，合并单元格需 colspan/rowspan）
+  'TABLE', 'THEAD', 'TBODY', 'TFOOT', 'TR', 'TD', 'TH', 'CAPTION',
 ]);
 
 const ALLOWED_ATTRS: Record<string, Set<string>> = {
   A: new Set(['href', 'target', 'rel']),
   IMG: new Set(['src', 'alt', 'width', 'height']),
+  TD: new Set(['colspan', 'rowspan']),
+  TH: new Set(['colspan', 'rowspan']),
 };
 
 const SAFE_HREF = /^(https?:|mailto:|tel:|#|\/)/i;

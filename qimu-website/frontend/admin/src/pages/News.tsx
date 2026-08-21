@@ -13,6 +13,7 @@ import type { News } from '@shared/types';
 import { newsApi } from '../api';
 import { errMsg } from '../api/client';
 import { ImageUploadField } from '../components/ImageUpload';
+import RichTextEditor from '../components/RichTextEditor';
 
 const CAT_OPTIONS = [
   { value: 'company', label: '企业新闻' },
@@ -210,13 +211,18 @@ export default function NewsPage() {
       <Divider orientation="left" orientationMargin={0} plain>内容详情</Divider>
       <Row gutter={16}>
         <Col span={24}>
-          <Form.Item name="summary_zh" label="摘要（中文）">
+          <Form.Item name="summary_zh" label="摘要">
             <Input.TextArea rows={2} />
           </Form.Item>
         </Col>
         <Col span={24}>
-          <Form.Item name="body_zh" label="正文（中文）">
-            <Input.TextArea rows={4} />
+          <Form.Item name="body_zh" label="正文">
+            {/* 富文本编辑器：key 随编辑记录变化以重挂载并回填内容；高度紧凑化 */}
+            <RichTextEditor
+              key={editing ? `edit-${editing.id}` : 'create'}
+              minHeight={200}
+              editorMinHeight={160}
+            />
           </Form.Item>
         </Col>
       </Row>

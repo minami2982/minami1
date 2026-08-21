@@ -75,7 +75,7 @@ export function News() {
               </Link>
             ))}
           </div>
-          <Pagination page={page} total={data.total} pageSize={10} onChange={setPage} />
+          <Pagination page={page} total={data.total} pageSize={6} onChange={setPage} />
         </>
       ) : (
         <EmptyState text={t('news.empty')} className="py-20" />

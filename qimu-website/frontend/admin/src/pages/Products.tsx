@@ -17,6 +17,7 @@ import { categoriesApi, productsApi } from '../api';
 import { errMsg } from '../api/client';
 import { ImageUploadField, MultiImageField } from '../components/ImageUpload';
 import StatusTag from '../components/StatusTag';
+import RichTextEditor from '../components/RichTextEditor';
 
 const STATUS_OPTIONS = [
   { value: 'online', label: '上架' },
@@ -122,8 +123,7 @@ export default function Products() {
         );
       },
     },
-    { title: '产品名', dataIndex: 'name_zh', width: 160 },
-    { title: 'English', dataIndex: 'name_en', width: 150, render: (v: string | null) => v || '—' },
+    { title: '产品名', dataIndex: 'name_zh', width: 200 },
     { title: '系列', dataIndex: 'series', width: 90, render: (v: string | null) => v || '—' },
     { title: '编号', dataIndex: 'product_no', width: 130, render: (v: string | null) => v || '—' },
     {
@@ -237,8 +237,29 @@ export default function Products() {
           </Form.Item>
         </Col>
         <Col span={24}>
-          <Form.Item name="desc_zh" label="介绍（中文）">
-            <Input.TextArea rows={4} />
+          {/*
+            描述：让「描述」紧贴富文本编辑器上方成为一个整体
+            - Form.Item 内置 label 设置为 null（不渲染 antd 的独立 label 节点），由 RichTextEditor 接管 label 显示
+            - 这样 label 与 编辑器之间只有 6px（space-y 风格），不再有 antd Form 默认的 label/wrapper 间距 + Form.Item 外 margin
+            - minHeight=160 / editorMinHeight=110 比默认 280/260 更紧凑：产品描述通常较短（200-400 字），
+              不强行撑出大段留白；长文编辑页（案例/职位/新闻等）保留 RichTextEditor 默认值不受影响
+            - 这两个值必须同时设置：单独的 minHeight 会被 ck-editor__editable_inline(默认 260) 撑高；
+              单独的 editorMinHeight 会让外层塌缩；两者协同才能让整个 .ck-editor 容器紧凑
+            - 仍走 Form 受控：RichTextEditor 通过 onChange 回写 HTML，提交时由 form 收集 desc_zh
+            - key 策略：editing 变化时强制重挂载以回填内容（ClassicEditor 不支持多次 setData）
+          */}
+          <Form.Item
+            name="desc_zh"
+            label={null}
+            colon={false}
+            style={{ marginBottom: 16 }}
+          >
+            <RichTextEditor
+              key={editing ? `edit-${editing.id}` : 'create'}
+              label="描述"
+              minHeight={160}
+              editorMinHeight={110}
+            />
           </Form.Item>
         </Col>
       </Row>

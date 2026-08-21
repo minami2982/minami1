@@ -12,6 +12,7 @@ import type { Milestone } from '@shared/types';
 import { milestonesApi } from '../api';
 import { errMsg } from '../api/client';
 import { ImageUploadField } from '../components/ImageUpload';
+import RichTextEditor from '../components/RichTextEditor';
 
 const COL_2 = { xs: 24, md: 12 };
 
@@ -62,8 +63,7 @@ export default function Milestones() {
 
   const columns = [
     { title: '年份', dataIndex: 'year', width: 100 },
-    { title: '标题', dataIndex: 'title_zh', width: 200, render: (v: string | null) => v || '—' },
-    { title: 'English', dataIndex: 'title_en', width: 180, render: (v: string | null) => v || '—' },
+    { title: '标题', dataIndex: 'title_zh', width: 240, render: (v: string | null) => v || '—' },
     { title: '描述', dataIndex: 'desc_zh', ellipsis: true, render: (v: string | null) => v || '—' },
     {
       title: '配图',
@@ -105,13 +105,18 @@ export default function Milestones() {
           </Form.Item>
         </Col>
         <Col span={24}>
-          <Form.Item name="title_zh" label="标题（中文）">
+          <Form.Item name="title_zh" label="标题">
             <Input />
           </Form.Item>
         </Col>
         <Col span={24}>
-          <Form.Item name="desc_zh" label="描述（中文）">
-            <Input.TextArea rows={3} />
+          <Form.Item name="desc_zh" label="描述">
+            {/* 富文本编辑器：key 随编辑记录变化以重挂载并回填内容；高度紧凑化 */}
+            <RichTextEditor
+              key={editing ? `edit-${editing.id}` : 'create'}
+              minHeight={200}
+              editorMinHeight={160}
+            />
           </Form.Item>
         </Col>
       </Row>

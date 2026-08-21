@@ -69,7 +69,7 @@ export function Recruit() {
               </div>
             ))}
           </div>
-          <Pagination page={page} total={data.total} pageSize={10} onChange={setPage} />
+          <Pagination page={page} total={data.total} pageSize={6} onChange={setPage} />
         </>
       ) : (
         <EmptyState text={t('recruit.empty')} className="py-20" />

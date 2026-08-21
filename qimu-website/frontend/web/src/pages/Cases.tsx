@@ -38,7 +38,7 @@ export function Cases() {
               </Link>
             ))}
           </div>
-          <Pagination page={page} total={data.total} pageSize={9} onChange={setPage} />
+          <Pagination page={page} total={data.total} pageSize={6} onChange={setPage} />
         </>
       ) : (
         <EmptyState text={t('cases.empty')} className="py-20" />

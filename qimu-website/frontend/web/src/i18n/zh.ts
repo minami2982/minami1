@@ -16,6 +16,13 @@ export const zh = {
     page: '页',
     total: '共',
     items: '条',
+    // 分页组件（2026-08-21 升级）
+    first: '首页',
+    last: '末页',
+    prev: '上一页',
+    next: '下一页',
+    goto: '跳转到',
+    go: '确定',
   },
   nav: {
     home: '首页',
@@ -63,6 +70,8 @@ export const zh = {
     desc: '产品介绍',
     related: '相关推荐',
     category: '分类',
+    priceFilter: '价格',
+    priceAll: '不限',
     empty: '没有找到相关产品，试试调整筛选条件',
   },
   cases: {

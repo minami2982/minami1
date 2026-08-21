@@ -176,7 +176,18 @@ export default function Home() {
               >
                 <div className="h-32 relative">
                   {c.img ? (
-                    <img src={c.img} alt={c.name} loading="lazy" className="w-full h-full object-cover" />
+                    /* 首屏主图：紧贴 hero 下方，5 列分类卡可能部分在视口边缘，
+                       改 eager + fetchpriority=high，避免 Chrome「Intervention: lazy 占位」警告
+                       注：DOM 属性是小写 fetchpriority（React camelCase 写法会触发
+                       "React does not recognize the prop" 警告） */
+                    <img
+                      src={c.img}
+                      alt={c.name}
+                      loading="eager"
+                      // @ts-expect-error fetchpriority 是 HTML 原生属性（小写），React 类型未声明
+                      fetchpriority="high"
+                      className="w-full h-full object-cover"
+                    />
                   ) : (
                     <div className="w-full h-full" style={{ background: c.cover || '#A9744F' }} role="img" aria-label={c.name} />
                   )}

@@ -21,3 +21,10 @@ body {
 .ant-message {
   z-index: 99;
 }
+
+/* CKEditor 5 编辑区兜底最小高度（仅作为组件加载前/未覆盖时的基线）。
+ * 各表单字段的实际紧凑值由 RichTextEditor 在编辑器创建后直接写到
+ * editable 元素的行内 style 上（优先级高于本规则），因此本规则一般会被覆盖。 */
+.ck-editor__editable_inline {
+  min-height: 260px;
+}

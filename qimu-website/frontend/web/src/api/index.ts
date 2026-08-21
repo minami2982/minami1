@@ -38,13 +38,20 @@ export function useCategories() {
 }
 
 // ---------- 产品 ----------
-export function useProducts(params: { categoryId?: number; q?: string; page: number }) {
+export function useProducts(params: { categoryId?: number; q?: string; page: number; minPrice?: number; maxPrice?: number }) {
   return useQuery({
     queryKey: ['products', params],
     queryFn: async () =>
       (
         await client.get<Paged<PublicProductListItem>>('/products', {
-          params: { category_id: params.categoryId || undefined, q: params.q || undefined, page: params.page, page_size: 12 },
+          params: {
+            category_id: params.categoryId || undefined,
+            q: params.q || undefined,
+            min_price: params.minPrice,
+            max_price: params.maxPrice,
+            page: params.page,
+            page_size: 12,
+          },
         })
       ).data,
   });
@@ -62,7 +69,7 @@ export function useProduct(id: number | undefined) {
 export function useCases(page: number) {
   return useQuery({
     queryKey: ['cases', page],
-    queryFn: async () => (await client.get<Paged<PublicCaseListItem>>('/cases', { params: { page, page_size: 9 } })).data,
+    queryFn: async () => (await client.get<Paged<PublicCaseListItem>>('/cases', { params: { page, page_size: 6 } })).data,
   });
 }
 
@@ -79,7 +86,7 @@ export function useNews(cat: 'company' | 'industry', page: number) {
   return useQuery({
     queryKey: ['news', cat, page],
     queryFn: async () =>
-      (await client.get<Paged<PublicNewsListItem>>('/news', { params: { cat, page, page_size: 10 } })).data,
+      (await client.get<Paged<PublicNewsListItem>>('/news', { params: { cat, page, page_size: 6 } })).data,
   });
 }
 
@@ -96,7 +103,7 @@ export function useJobs(type: 'social' | 'campus', page: number) {
   return useQuery({
     queryKey: ['jobs', type, page],
     queryFn: async () =>
-      (await client.get<Paged<PublicJobListItem>>('/jobs', { params: { type, page, page_size: 10 } })).data,
+      (await client.get<Paged<PublicJobListItem>>('/jobs', { params: { type, page, page_size: 6 } })).data,
   });
 }
 

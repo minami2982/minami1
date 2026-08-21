@@ -96,9 +96,7 @@ export default function Categories() {
           <div className="w-12 h-12 rounded" style={{ background: r.cover || '#A9744F' }} role="img" aria-label={r.name_zh} />
         ),
     },
-    { title: '中文名', dataIndex: 'name_zh', width: 160 },
-    { title: 'English', dataIndex: 'name_en', width: 180, render: (v: string | null) => v || <span className="text-muted">—</span> },
-    { title: 'slug', dataIndex: 'slug', width: 140, render: (v: string | null) => v || '—' },
+    { title: '中文名', dataIndex: 'name_zh', width: 200 },
     { title: '排序', dataIndex: 'sort_order', width: 70 },
     { title: '状态', dataIndex: 'status', width: 100, render: (s: string) => <StatusTag status={s} /> },
     { title: '启用', dataIndex: 'is_activate', width: 70, render: (v: boolean) => (v ? '是' : <span className="text-danger">否</span>) },

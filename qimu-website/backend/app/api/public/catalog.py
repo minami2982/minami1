@@ -44,6 +44,8 @@ def list_products(
     lang: str = Query("zh"),
     category_id: int | None = Query(None, description="按空间分类筛选"),
     q: str | None = Query(None, description="关键词搜索（中英文名/描述）"),
+    min_price: float | None = Query(None, description="价格下限（含），单位元"),
+    max_price: float | None = Query(None, description="价格上限（含），单位元"),
     page: int = Query(1),
     page_size: int = Query(12),
     db: Session = Depends(get_db),
@@ -59,6 +61,11 @@ def list_products(
                 Product.desc_zh.like(like), Product.desc_en.like(like),
                 Product.series.like(like), Product.product_no.like(like))
         )
+    # 价格区间筛选：min_price / max_price 同时或单独生效，仅对有价格的产品生效
+    if min_price is not None:
+        stmt = stmt.where(Product.price >= min_price)
+    if max_price is not None:
+        stmt = stmt.where(Product.price <= max_price)
     stmt = stmt.order_by(Product.is_top.desc(), Product.sort_order.asc(), Product.id.asc())
 
     total = db.scalar(select(func.count()).select_from(stmt.subquery())) or 0

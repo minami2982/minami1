@@ -8,6 +8,8 @@ import { DeleteOutlined, PlusOutlined, UploadOutlined } from '@ant-design/icons'
 import { uploadFile } from '../api';
 
 const ACCEPT = '.jpg,.jpeg,.png,.webp';
+// 与后端 app/api/admin/upload.py:_MAX_IMAGE 保持一致（服务端为权威硬限，此处仅做提前友好拦截）
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5MB
 
 interface SingleUploadProps {
   value?: string | null;
@@ -26,7 +28,7 @@ export function ImageUploadField({ value, fallback, onChange, label = '图片' }
       onChange?.(url);
       message.success('上传成功');
     } catch (e) {
-      message.error('上传失败，请检查文件类型与大小（≤2MB，jpg/png/webp）');
+      message.error('上传失败，请检查文件类型与大小（≤5MB，jpg/png/webp）');
     } finally {
       setUploading(false);
     }
@@ -51,6 +53,11 @@ export function ImageUploadField({ value, fallback, onChange, label = '图片' }
         accept={ACCEPT}
         showUploadList={false}
         beforeUpload={(file) => {
+          // 前端软限：超过 5MB 直接拦截，避免无谓请求；服务端仍有硬限兜底
+          if ((file as unknown as File).size > MAX_IMAGE_BYTES) {
+            message.error('图片大小不能超过 5MB，请压缩后再上传');
+            return false;
+          }
           doUpload(file as unknown as File);
           return false;
         }}
@@ -121,6 +128,11 @@ export function MultiImageField({ value = [], onChange, max = 9 }: MultiUploadPr
           accept={ACCEPT}
           showUploadList={false}
           beforeUpload={(file) => {
+            // 前端软限：超过 5MB 直接拦截；服务端硬限兜底
+            if ((file as unknown as File).size > MAX_IMAGE_BYTES) {
+              message.error('图片大小不能超过 5MB，请压缩后再上传');
+              return false;
+            }
             doUpload(file as unknown as File);
             return false;
           }}

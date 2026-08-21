@@ -120,12 +120,12 @@ export default function Banners() {
       </Divider>
       <Row gutter={16}>
         <Col {...COL_2}>
-          <Form.Item name="title_zh" label="标题（中文）">
+          <Form.Item name="title_zh" label="标题">
             <Input />
           </Form.Item>
         </Col>
         <Col span={24}>
-          <Form.Item name="sub_zh" label="副文案（中文）">
+          <Form.Item name="sub_zh" label="副文案">
             <Input />
           </Form.Item>
         </Col>

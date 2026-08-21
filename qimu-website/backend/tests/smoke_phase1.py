@@ -91,8 +91,8 @@ r = client.post(
 )
 check("拒绝 SVG", r.status_code == 422)
 
-# 超过 2MB（确定性构造，避免 JPEG 压缩不确定性）
-big = b"\xff" * (2 * 1024 * 1024 + 1024)
+# 超过 5MB（确定性构造，避免 JPEG 压缩不确定性）
+big = b"\xff" * (5 * 1024 * 1024 + 1024)
 r = client.post(
     "/api/admin/upload/image",
     files={"file": ("big.png", big, "image/png")},

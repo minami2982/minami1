@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useHonors, useMilestones, usePageBlocks, useBooking, useFeedback, useSettings } from '../api';
 import { EmptyState, PageHeader } from '../components/UI';
+import { MapEmbed } from '../components/MapEmbed';
 import { sanitizeHtml } from '../utils/sanitize';
 
 // ---------- 关于栖木 ----------
@@ -362,16 +363,18 @@ export function Contact() {
         </div>
       </div>
 
-      {/* 地图占位（无 Key 降级静态块+文字，UIUX §4.7 L574） */}
-      <div className="max-w-4xl mx-auto pb-12 rounded-2xl overflow-hidden border border-line relative h-64">
-        <div className="absolute inset-0 bg-gradient-to-br from-wood/30 to-walnut/30 flex flex-col items-center justify-center gap-2">
-          <svg className="w-8 h-8 text-walnut" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M12 21s-6-5.1-6-10a6 6 0 1112 0c0 4.9-6 10-6 10z" />
-            <circle cx="12" cy="11" r="2.2" />
-          </svg>
-          <p className="text-sm text-walnut-dark font-medium">{s.address || t('about.mapPlaceholder')}</p>
-          <p className="text-xs text-muted">{t('about.mapHint')}</p>
-        </div>
+      {/* 地图服务（UIUX §4.7 L574）：仅展示「广州泰迪智能科技有限公司」一个地点
+          - 已配置百度浏览器端 AK（index.html），MapEmbed 渲染交互地图（BMap JS API）
+            + 暖橙红定位针 + 顶部 label + 信息窗
+          - 地址传「广州市黄埔区西成中街17号联东U谷C2栋6楼」精确注册地址，
+            让百度 Geocoder 解析到黄埔区（避免只传公司名被误解析到早期办公点）
+          - 与后台 settings.address 解耦，地点固定为该公司 */}
+      <div className="max-w-4xl mx-auto pb-12">
+        <MapEmbed
+          address="广州市黄埔区西成中街17号联东U谷C2栋6楼"
+          name="广州泰迪智能科技"
+          height={320}
+        />
       </div>
     </div>
   );

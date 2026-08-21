@@ -68,8 +68,7 @@ export default function Honors() {
       render: (img: string | null) =>
         img ? <img src={img} alt="" className="w-12 h-12 rounded object-cover" /> : <span className="text-muted text-xs">无图</span>,
     },
-    { title: '荣誉名', dataIndex: 'name_zh', width: 200, render: (v: string | null) => v || '—' },
-    { title: 'English', dataIndex: 'name_en', width: 200, render: (v: string | null) => v || '—' },
+    { title: '荣誉名', dataIndex: 'name_zh', width: 280, render: (v: string | null) => v || '—' },
     { title: '年份', dataIndex: 'year', width: 80, render: (v: number | null) => v || '—' },
     { title: '排序', dataIndex: 'sort_order', width: 60 },
     {
@@ -94,7 +93,7 @@ export default function Honors() {
       </Divider>
       <Row gutter={16}>
         <Col {...COL_2}>
-          <Form.Item name="name_zh" label="荣誉名（中文）">
+          <Form.Item name="name_zh" label="荣誉名">
             <Input />
           </Form.Item>
         </Col>

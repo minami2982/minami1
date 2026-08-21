@@ -1,11 +1,20 @@
 /**
- * 产品中心（UIUX §4.3）：空间分类筛选 + 关键词搜索 + 分页
+ * 产品中心（UIUX §4.3）：空间分类筛选 + 价格区间筛选 + 关键词搜索 + 分页
  */
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useCategories, useProducts } from '../api';
 import { EmptyState, PageHeader, Pagination } from '../components/UI';
+
+/** 价格筛选区间（家具类合理档位）。min/max 为 undefined 表示该侧不设限；key='all' 表示不限 */
+const PRICE_RANGES: { key: string; min?: number; max?: number; label: string }[] = [
+  { key: 'all', min: undefined, max: undefined, label: '__ALL__' },
+  { key: 'r1', min: 0, max: 1000, label: '¥0–1,000' },
+  { key: 'r2', min: 1000, max: 3000, label: '¥1,000–3,000' },
+  { key: 'r3', min: 3000, max: 8000, label: '¥3,000–8,000' },
+  { key: 'r4', min: 8000, max: undefined, label: '¥8,000+' },
+];
 
 export default function Products() {
   const { t } = useTranslation();
@@ -16,9 +25,19 @@ export default function Products() {
   );
   const [q, setQ] = useState('');
   const [page, setPage] = useState(1);
+  // 价格区间筛选：当前选中的区间 key（默认不限）
+  const [priceKey, setPriceKey] = useState('all');
 
   const { data: categories } = useCategories();
-  const { data, isLoading } = useProducts({ categoryId, q: q || undefined, page });
+  // 根据选中的价格区间换算 min/max 传给 API（undefined 表示不限制该侧）
+  const activeRange = PRICE_RANGES.find((r) => r.key === priceKey) || PRICE_RANGES[0];
+  const { data, isLoading } = useProducts({
+    categoryId,
+    q: q || undefined,
+    page,
+    minPrice: activeRange.min,
+    maxPrice: activeRange.max,
+  });
 
   const chips = useMemo(() => [{ id: undefined, name: t('common.all') }, ...(categories || [])], [categories, t]);
 
@@ -29,6 +48,12 @@ export default function Products() {
     if (id) next.set('category', String(id));
     else next.delete('category');
     setSearchParams(next);
+  };
+
+  // 价格区间筛选：切换区间后重置页码
+  const selectPriceRange = (key: string) => {
+    setPriceKey(key);
+    setPage(1);
   };
 
   return (
@@ -60,6 +85,29 @@ export default function Products() {
           placeholder={t('products.searchPlaceholder')}
           className="md:ml-auto md:w-80 rounded-md border border-line px-4 py-2.5 min-h-[44px] bg-white focus:outline-none focus:ring-2 focus:ring-walnut/40"
         />
+      </div>
+
+      {/* 价格筛选行 */}
+      <div className="mt-4 flex flex-col sm:flex-row sm:items-center gap-3">
+        <span className="text-sm text-muted shrink-0">{t('products.priceFilter')}</span>
+        <div className="flex flex-wrap gap-2">
+          {PRICE_RANGES.map((r) => {
+            const isActive = priceKey === r.key;
+            const label = r.key === 'all' ? t('products.priceAll') : r.label;
+            return (
+              <button
+                key={r.key}
+                onClick={() => selectPriceRange(r.key)}
+                aria-pressed={isActive}
+                className={`min-h-[40px] px-4 rounded-full text-sm transition-colors focus-ring ${
+                  isActive ? 'bg-walnut text-cream' : 'bg-white border border-line text-ink hover:border-walnut/40'
+                }`}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* 产品网格 */}

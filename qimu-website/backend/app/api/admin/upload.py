@@ -1,6 +1,6 @@
 """文件上传接口（技术文档 §5.6 / §7.5）
 
-- POST /api/admin/upload/image   图片：jpg/jpeg/png/webp ≤2MB（SA/ED）
+- POST /api/admin/upload/image   图片：jpg/jpeg/png/webp ≤5MB（SA/ED）
 - POST /api/admin/upload/resume  简历：pdf/doc/docx ≤10MB（SA/HR）
 后台页面先传文件拿 URL，再随业务表单提交。
 """
@@ -23,14 +23,14 @@ from ..deps import require_role
 
 router = APIRouter(prefix="/admin/upload", tags=["文件上传"])
 
-_MAX_IMAGE = 2 * 1024 * 1024  # 2MB
+_MAX_IMAGE = 5 * 1024 * 1024  # 5MB
 _MAX_RESUME = 10 * 1024 * 1024  # 10MB
 
 
 def _validate_image(content: bytes, mime: str, original_name: str) -> str:
     """图片双重校验：MIME+扩展名 + Pillow 真实类型"""
     if len(content) > _MAX_IMAGE:
-        raise file_invalid("图片大小超过限制（最大 2MB）")
+        raise file_invalid("图片大小超过限制（最大 5MB）")
     ext = detect_ext(mime, original_name, IMAGE_ALLOWED)
     try:
         img = Image.open(io.BytesIO(content))
@@ -40,7 +40,7 @@ def _validate_image(content: bytes, mime: str, original_name: str) -> str:
     return ext
 
 
-@router.post("/image", status_code=201, summary="上传图片（≤2MB，jpg/png/webp）")
+@router.post("/image", status_code=201, summary="上传图片（≤5MB，jpg/png/webp）")
 def upload_image(
     file: UploadFile = File(...),
     _: AdminUser = Depends(require_role(*CONTENT_ROLES)),

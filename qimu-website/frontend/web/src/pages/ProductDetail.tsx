@@ -1,5 +1,10 @@
 /**
- * 产品详情（UIUX §4.3）：图集轮播 + 参数表 + 描述 + 相关推荐
+ * 产品详情（UIUX §4.3）：图集轮播 + 参数表 + 操作按钮 + 产品介绍
+ *
+ * 布局调整（2026-08-21）：
+ *   - "产品介绍"从右栏规格表下方移至整页两栏下方，作为一个独立的全宽 section，
+ *     方便用户聚焦阅读长文。
+ *   - 删除"相关推荐"区块（按运营需求下线）。
  */
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -105,16 +110,6 @@ export default function ProductDetail() {
             </div>
           )}
 
-          {p.desc && (
-            <div className="mt-6">
-              <h2 className="text-sm font-medium text-ink">{t('products.desc')}</h2>
-              <div
-                className="mt-3 text-sm text-ink leading-relaxed prose-sm"
-                dangerouslySetInnerHTML={{ __html: sanitizeHtml(p.desc) }}
-              />
-            </div>
-          )}
-
           <div className="mt-8 flex gap-3">
             <Link
               to="/about/booking"
@@ -132,27 +127,14 @@ export default function ProductDetail() {
         </div>
       </div>
 
-      {/* 相关推荐（同系列，UIUX §4.3） */}
-      {p.related.length > 0 && (
+      {/* 产品介绍：移到两栏下方，独立全宽 section */}
+      {p.desc && (
         <section className="mt-16">
-          <h2 className="font-serif text-xl text-walnut-dark">{t('products.related')}</h2>
-          <div className="mt-5 grid grid-cols-2 md:grid-cols-4 gap-5">
-            {p.related.map((r) => (
-              <Link key={r.id} to={`/products/center/${r.id}`} className="bg-white rounded-xl border border-line overflow-hidden card-hover">
-                <div className="h-32 relative">
-                  {r.cover_url ? (
-                    <img src={r.cover_url} alt={r.name} loading="lazy" className="w-full h-full object-cover" />
-                  ) : (
-                    <div className="w-full h-full bg-gradient-to-br from-walnut to-wood" role="img" aria-label={r.name} />
-                  )}
-                </div>
-                <div className="p-3">
-                  <div className="text-xs text-muted">{r.series}</div>
-                  <div className="font-serif text-walnut-dark line-clamp-1">{r.name}</div>
-                </div>
-              </Link>
-            ))}
-          </div>
+          <h2 className="font-serif text-xl text-walnut-dark">{t('products.desc')}</h2>
+          <div
+            className="mt-5 text-sm text-ink leading-relaxed prose-sm max-w-4xl"
+            dangerouslySetInnerHTML={{ __html: sanitizeHtml(p.desc) }}
+          />
         </section>
       )}
     </div>

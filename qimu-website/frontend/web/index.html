@@ -12,6 +12,34 @@
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500&family=Noto+Sans+SC:wght@400;500&family=Noto+Serif+SC:wght@500;600&display=swap"
       rel="stylesheet"
     />
+    <!-- 百度地图 JS API v3.0：联系我们页「广州泰迪智能科技」地图标注用
+         key：https://lbsyun.baidu.com 申请的浏览器端 AK（已配置）。
+         v=3.0：含 Geocoder 等服务，MapEmbed 用 Geocoder 自动算坐标
+         申请/调试全过程详见 frontend/web/README_BAIDU_MAPS.md
+         —— 本 IIFE 仅做 AK 占位自检（写 window.__QIMU_HAS_MAP_AK__ / __QIMU_BAIDU_AK__），
+            真正的脚本加载在 MapEmbed 组件 mount 时按需懒加载（带 callback 参数，
+            百度内部改用 createElement 不再 document.write），避免在每个页面
+            都触发 Chrome 「cross-site parser-blocking document.write」警告。 ——  -->
+    <script>
+      (function () {
+        var AK = '7EXqbUVwjMGUc78zcNCcm9WDfphT5cjs';
+        // 判定：保留默认占位文本 / 全空 / 形如 <...> 包装 / 全部为下划线/字母 KEY 等都视为未配置
+        var isPlaceholder =
+          !AK ||
+          AK === '__BAIDU_MAPS_AK__' ||
+          /^[<._A-Z0-9_-]+$/.test(AK); // 兜底匹配 <YOUR_AK> / YOUR_AK / ____________
+        // 暴露给 MapEmbed：当前是否配置了真实 AK（决定走交互地图还是位置预览卡）
+        window.__QIMU_HAS_MAP_AK__ = !isPlaceholder;
+        // 把真实 AK 也暴露出来，供 MapEmbed 懒加载脚本时拼 URL 用
+        window.__QIMU_BAIDU_AK__ = isPlaceholder ? null : AK;
+        if (isPlaceholder) {
+          console.info(
+            '[QIMU] 未配置百度地图 AK。MapEmbed 将渲染位置预览卡，' +
+              '配置 AK 后该提示会自动消失并切换为交互地图，详见 frontend/web/README_BAIDU_MAPS.md',
+          );
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
